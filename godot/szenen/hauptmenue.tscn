@@ -1,0 +1,289 @@
+[gd_scene load_steps=4 format=3 uid="uid://bi5t4psbp76hl"]
+
+[ext_resource type="Script" path="res://skripte/hauptmenue.gd" id="1_r3itp"]
+[ext_resource type="Texture2D" path="res://ui/icons/beenden.svg" id="2_beenden"]
+[ext_resource type="Texture2D" path="res://ui/icons/welle.svg" id="3_welle"]
+
+[node name="Hauptmenue" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_r3itp")
+
+[node name="Flaeche" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.075, 0.092, 0.078, 1)
+
+[node name="FeldlinieVertikal" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 126.0
+offset_top = -20.0
+offset_right = 148.0
+offset_bottom = 760.0
+mouse_filter = 2
+color = Color(0.40, 0.48, 0.34, 0.07)
+
+[node name="FeldlinieHorizontal" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = -20.0
+offset_top = 512.0
+offset_right = 1320.0
+offset_bottom = 534.0
+mouse_filter = 2
+color = Color(0.40, 0.48, 0.34, 0.07)
+
+[node name="KorridorSchatten" type="Line2D" parent="."]
+points = PackedVector2Array(-60, 640, 150, 600, 330, 660, 540, 610, 700, 470, 880, 420, 1060, 470, 1340, 400)
+width = 104.0
+default_color = Color(0.05, 0.06, 0.05, 0.55)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Korridor" type="Line2D" parent="."]
+points = PackedVector2Array(-60, 640, 150, 600, 330, 660, 540, 610, 700, 470, 880, 420, 1060, 470, 1340, 400)
+width = 84.0
+default_color = Color(0.16, 0.19, 0.14, 0.9)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="KorridorMitte" type="Line2D" parent="."]
+points = PackedVector2Array(-60, 640, 150, 600, 330, 660, 540, 610, 700, 470, 880, 420, 1060, 470, 1340, 400)
+width = 3.0
+default_color = Color(0.93, 0.72, 0.33, 0.16)
+joint_mode = 2
+
+[node name="ZonenFormA" type="Polygon2D" parent="."]
+position = Vector2(1026, 148)
+color = Color(0.46, 0.56, 0.38, 0.06)
+polygon = PackedVector2Array(0, -84, 76, -42, 76, 42, 0, 84, -76, 42, -76, -42)
+
+[node name="ZonenFormB" type="Polygon2D" parent="."]
+position = Vector2(192, 612)
+color = Color(0.44, 0.50, 0.34, 0.06)
+polygon = PackedVector2Array(0, -118, 108, 0, 0, 118, -108, 0)
+
+[node name="Inhalt" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 30
+
+[node name="Layout" type="HBoxContainer" parent="Inhalt"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Links" type="VBoxContainer" parent="Inhalt/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Badge" type="Label" parent="Inhalt/Layout/Links"]
+layout_mode = 2
+theme_type_variation = &"KennungLabel"
+text = "EINSATZKOMMANDO EUROPA"
+
+[node name="Titel" type="Label" parent="Inhalt/Layout/Links"]
+layout_mode = 2
+theme_type_variation = &"GrossTitel"
+text = "Der letzte Korridor"
+
+[node name="Untertitel" type="Label" parent="Inhalt/Layout/Links"]
+layout_mode = 2
+theme_type_variation = &"UntertitelLabel"
+text = "Verteidige die Stellung, halte den Korridor und stoppe die Infektionswellen."
+autowrap_mode = 3
+
+[node name="Abstand" type="Control" parent="Inhalt/Layout/Links"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LevelTitel" type="Label" parent="Inhalt/Layout/Links"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+text = "Einsatzraum wählen"
+
+[node name="LevelListe" type="VBoxContainer" parent="Inhalt/Layout/Links"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Abstand2" type="Control" parent="Inhalt/Layout/Links"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="StartKnopf" type="Button" parent="Inhalt/Layout/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_type_variation = &"AkzentKnopf"
+theme_override_font_sizes/font_size = 20
+text = "Operation beginnen"
+icon = ExtResource("3_welle")
+
+[node name="UntereZeile" type="HBoxContainer" parent="Inhalt/Layout/Links"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatusText" type="Label" parent="Inhalt/Layout/Links/UntereZeile"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HinweisLabel"
+text = "Bereit."
+vertical_alignment = 1
+
+[node name="BeendenKnopf" type="Button" parent="Inhalt/Layout/Links/UntereZeile"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Spiel beenden"
+icon = ExtResource("2_beenden")
+
+[node name="Rechts" type="VBoxContainer" parent="Inhalt/Layout"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DetailPanel" type="PanelContainer" parent="Inhalt/Layout/Rechts"]
+layout_mode = 2
+theme_type_variation = &"KartePanel"
+
+[node name="DetailSpalte" type="VBoxContainer" parent="Inhalt/Layout/Rechts/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DetailTitel" type="Label" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+theme_override_font_sizes/font_size = 22
+text = "Einsatzraum"
+
+[node name="DetailText" type="Label" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Beschreibung"
+autowrap_mode = 3
+
+[node name="TurmText" type="RichTextLabel" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="TippText" type="RichTextLabel" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="Trenner" type="HSeparator" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+layout_mode = 2
+
+[node name="RanglisteTitel" type="Label" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+text = "Bestwerte"
+
+[node name="RanglisteText" type="RichTextLabel" parent="Inhalt/Layout/Rechts/DetailPanel/DetailSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="AbstandRechts" type="Control" parent="Inhalt/Layout/Rechts"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="EinstellungenPanel" type="PanelContainer" parent="Inhalt/Layout/Rechts"]
+layout_mode = 2
+theme_type_variation = &"KartePanel"
+
+[node name="EinstellungenSpalte" type="VBoxContainer" parent="Inhalt/Layout/Rechts/EinstellungenPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EinstellungenTitel" type="Label" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+text = "Einstellungen"
+
+[node name="Raster" type="GridContainer" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="MusikLabel" type="Label" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Musik"
+
+[node name="MusikKnopf" type="CheckButton" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Musik ein/aus"
+
+[node name="MusikRegler" type="HSlider" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 150.0
+value = 70.0
+
+[node name="EffektLabel" type="Label" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+layout_mode = 2
+text = "Effekte"
+
+[node name="EffektKnopf" type="CheckButton" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Soundeffekte ein/aus"
+
+[node name="EffektRegler" type="HSlider" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 150.0
+value = 85.0
+
+[node name="VollbildLabel" type="Label" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+layout_mode = 2
+text = "Vollbild"
+
+[node name="VollbildKnopf" type="CheckButton" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AufloesungAuswahl" type="OptionButton" parent="Inhalt/Layout/Rechts/EinstellungenPanel/EinstellungenSpalte/Raster"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Fenstergröße (nur ohne Vollbild)"

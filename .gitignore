@@ -1,0 +1,8 @@
+# Godot cache and imports are recreated when the project is opened
+.godot/
+# Finished builds (recreate with export_windows.ps1 / export_linux.ps1)
+export/
+# System
+.DS_Store
+Thumbs.db
+desktop.ini

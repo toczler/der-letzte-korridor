@@ -1,0 +1,962 @@
+[gd_scene load_steps=19 format=3 uid="uid://dkm6we1sxav6w"]
+
+[ext_resource type="Script" path="res://skripte/spielfeld.gd" id="1_u8rau"]
+[ext_resource type="Script" path="res://skripte/baufeld.gd" id="2_ta4lq"]
+[ext_resource type="Script" path="res://skripte/hud.gd" id="3_hud"]
+[ext_resource type="Texture2D" path="res://ui/icons/vorrat.svg" id="4_vorrat"]
+[ext_resource type="Texture2D" path="res://ui/icons/herz.svg" id="5_herz"]
+[ext_resource type="Texture2D" path="res://ui/icons/welle.svg" id="6_welle"]
+[ext_resource type="Texture2D" path="res://ui/icons/zombies.svg" id="7_zombies"]
+[ext_resource type="Texture2D" path="res://ui/icons/admin.svg" id="8_admin"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu.svg" id="9_menu"]
+[ext_resource type="Texture2D" path="res://ui/icons/abriss.svg" id="10_abriss"]
+[ext_resource type="Texture2D" path="res://ui/icons/neustart.svg" id="11_neustart"]
+[ext_resource type="Texture2D" path="res://ui/icons/hauptmenue.svg" id="12_hauptmenue"]
+[ext_resource type="Texture2D" path="res://ui/icons/beenden.svg" id="13_beenden"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_baufeld"]
+size = Vector2(72, 72)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_basis"]
+size = Vector2(120, 240)
+
+[sub_resource type="Curve2D" id="Curve2D_pfad"]
+_data = {
+"points": PackedVector2Array(-250, 448, 0, 0, 0, 0, -190, 444, 0, 0, 0, 0, -128, 438, 0, 0, 0, 0, -64, 430, 0, 0, 0, 0, 2, 422, 0, 0, 0, 0, 74, 412, 0, 0, 0, 0, 144, 400, 0, 0, 0, 0, 214, 388, 0, 0, 0, 0, 282, 376, 0, 0, 0, 0, 354, 334, 0, 0, 0, 0, 430, 310, 0, 0, 0, 0, 522, 304, 0, 0, 0, 0, 612, 296, 0, 0, 0, 0, 698, 268, 0, 0, 0, 0, 782, 236, 0, 0, 0, 0, 856, 250, 0, 0, 0, 0, 928, 302, 0, 0, 0, 0, 980, 360, 0, 0, 0, 0, 1010, 430, 0, 0, 0, 0, 1004, 500, 0, 0, 0, 0, 968, 566, 0, 0, 0, 0, 914, 620, 0, 0, 0, 0, 870, 642, 0, 0, 0, 0)
+}
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_deko_vertikal"]
+size = Vector2(22, 820)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_deko_horizontal"]
+size = Vector2(1360, 22)
+
+[node name="Spielfeld" type="Node2D"]
+script = ExtResource("1_u8rau")
+
+[node name="Musikspieler" type="AudioStreamPlayer" parent="."]
+
+[node name="Spielkamera" type="Camera2D" parent="."]
+position = Vector2(570, 392)
+zoom = Vector2(0.78, 0.78)
+enabled = true
+
+[node name="Hintergrund" type="ColorRect" parent="."]
+offset_left = -620.0
+offset_top = -360.0
+offset_right = 1880.0
+offset_bottom = 1420.0
+color = Color(0.84, 0.87, 0.82, 1)
+
+[node name="RasterVertikalA" type="ColorRect" parent="."]
+offset_left = 116.0
+offset_top = -360.0
+offset_right = 138.0
+offset_bottom = 1420.0
+color = Color(0.76, 0.82, 0.74, 0.18)
+
+[node name="RasterVertikalB" type="ColorRect" parent="."]
+offset_left = 562.0
+offset_top = -360.0
+offset_right = 584.0
+offset_bottom = 1420.0
+color = Color(0.76, 0.82, 0.74, 0.14)
+
+[node name="RasterHorizontal" type="ColorRect" parent="."]
+offset_left = -620.0
+offset_top = 514.0
+offset_right = 1880.0
+offset_bottom = 536.0
+color = Color(0.76, 0.82, 0.74, 0.14)
+
+[node name="StrasseSchatten" type="Line2D" parent="."]
+default_color = Color(0.25, 0.23, 0.17, 0.22)
+width = 106.0
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+round_precision = 18
+points = PackedVector2Array(-250, 448, -190, 444, -128, 438, -64, 430, 2, 422, 74, 412, 144, 400, 214, 388, 282, 376, 354, 334, 430, 310, 522, 304, 612, 296, 698, 268, 782, 236, 856, 250, 928, 302, 980, 360, 1010, 430, 1004, 500, 968, 566, 914, 620, 870, 642)
+
+[node name="Pfad" type="Path2D" parent="."]
+curve = SubResource("Curve2D_pfad")
+
+[node name="Strasse" type="Line2D" parent="."]
+default_color = Color(0.44, 0.35, 0.24, 1)
+width = 90.0
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+round_precision = 18
+points = PackedVector2Array(-250, 448, -190, 444, -128, 438, -64, 430, 2, 422, 74, 412, 144, 400, 214, 388, 282, 376, 354, 334, 430, 310, 522, 304, 612, 296, 698, 268, 782, 236, 856, 250, 928, 302, 980, 360, 1010, 430, 1004, 500, 968, 566, 914, 620, 870, 642)
+
+[node name="StrasseKern" type="Line2D" parent="."]
+default_color = Color(0.55, 0.44, 0.30, 1)
+width = 78.0
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+round_precision = 18
+points = PackedVector2Array(-250, 448, -190, 444, -128, 438, -64, 430, 2, 422, 74, 412, 144, 400, 214, 388, 282, 376, 354, 334, 430, 310, 522, 304, 612, 296, 698, 268, 782, 236, 856, 250, 928, 302, 980, 360, 1010, 430, 1004, 500, 968, 566, 914, 620, 870, 642)
+
+[node name="StrasseGlanz" type="Line2D" parent="."]
+default_color = Color(0.77, 0.66, 0.50, 0.20)
+width = 6.0
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+round_precision = 18
+points = PackedVector2Array(-234, 430, -174, 426, -112, 420, -48, 414, 18, 406, 86, 396, 154, 384, 222, 372, 288, 360, 358, 320, 432, 296, 520, 290, 608, 282, 696, 256, 786, 224, 866, 240, 940, 292, 992, 350)
+
+[node name="SpawnPunkt" type="Marker2D" parent="."]
+position = Vector2(-250, 448)
+
+[node name="Wegpunkte" type="Node2D" parent="."]
+
+[node name="Punkt_01" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(-250, 448)
+
+[node name="Punkt_02" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(-190, 444)
+
+[node name="Punkt_03" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(-128, 438)
+
+[node name="Punkt_04" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(-64, 430)
+
+[node name="Punkt_05" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(2, 422)
+
+[node name="Punkt_06" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(74, 412)
+
+[node name="Punkt_07" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(144, 400)
+
+[node name="Punkt_08" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(214, 388)
+
+[node name="Punkt_09" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(282, 376)
+
+[node name="Punkt_10" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(354, 334)
+
+[node name="Punkt_11" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(430, 310)
+
+[node name="Punkt_12" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(522, 304)
+
+[node name="Punkt_13" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(612, 296)
+
+[node name="Punkt_14" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(698, 268)
+
+[node name="Punkt_15" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(782, 236)
+
+[node name="Punkt_16" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(856, 250)
+
+[node name="Punkt_17" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(928, 302)
+
+[node name="Punkt_18" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(980, 360)
+
+[node name="Punkt_19" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(1010, 430)
+
+[node name="Punkt_20" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(1004, 500)
+
+[node name="Punkt_21" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(968, 566)
+
+[node name="Punkt_22" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(914, 620)
+
+[node name="Punkt_23" type="Marker2D" parent="Wegpunkte"]
+position = Vector2(870, 642)
+
+[node name="BauFelder" type="Node2D" parent="."]
+
+[node name="Feld_A1" type="Area2D" parent="BauFelder"]
+position = Vector2(286, 254)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_A1"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_A1"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_A1"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_A1"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Feld_A2" type="Area2D" parent="BauFelder"]
+position = Vector2(420, 452)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_A2"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_A2"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_A2"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_A2"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Feld_B1" type="Area2D" parent="BauFelder"]
+position = Vector2(678, 150)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_B1"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_B1"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_B1"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_B1"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Feld_B2" type="Area2D" parent="BauFelder"]
+position = Vector2(764, 396)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_B2"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_B2"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_B2"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_B2"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Feld_C1" type="Area2D" parent="BauFelder"]
+position = Vector2(882, 486)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_C1"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_C1"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_C1"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_C1"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Feld_C2" type="Area2D" parent="BauFelder"]
+position = Vector2(878, 214)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_C2"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_C2"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_C2"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_C2"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Feld_D1" type="Area2D" parent="BauFelder"]
+position = Vector2(566, 176)
+script = ExtResource("2_ta4lq")
+
+[node name="Kollision" type="CollisionShape2D" parent="BauFelder/Feld_D1"]
+shape = SubResource("RectangleShape2D_baufeld")
+
+[node name="Rahmen" type="Polygon2D" parent="BauFelder/Feld_D1"]
+polygon = PackedVector2Array(0, -34, 28, -17, 28, 17, 0, 34, -28, 17, -28, -17)
+color = Color(0.50, 0.79, 0.57, 0.42)
+
+[node name="Kern" type="Polygon2D" parent="BauFelder/Feld_D1"]
+polygon = PackedVector2Array(0, -26, 21, -13, 21, 13, 0, 26, -21, 13, -21, -13)
+color = Color(0.76, 0.95, 0.86, 0.18)
+
+[node name="Glanz" type="Polygon2D" parent="BauFelder/Feld_D1"]
+polygon = PackedVector2Array(0, -16, 14, -8, 0, 0, -14, -8)
+color = Color(0.97, 1, 0.99, 0.10)
+
+[node name="Tuerme" type="Node2D" parent="."]
+
+[node name="Zombies" type="Node2D" parent="."]
+
+[node name="Basis" type="Area2D" parent="."]
+position = Vector2(870, 642)
+
+[node name="Kollision" type="CollisionShape2D" parent="Basis"]
+shape = SubResource("RectangleShape2D_basis")
+
+[node name="Fahne" type="Polygon2D" parent="Basis"]
+polygon = PackedVector2Array(-8, 36, 0, 36, 0, -8, 22, -2, 0, 4)
+color = Color(0.39, 0.46, 0.28, 0.76)
+
+[node name="Gebaeude" type="Node2D" parent="Basis"]
+position = Vector2(0, 0)
+
+[node name="Wand" type="Polygon2D" parent="Basis/Gebaeude"]
+polygon = PackedVector2Array(0, -42, 42, -22, 42, 22, 0, 42, -42, 22, -42, -22)
+color = Color(0.61, 0.62, 0.56, 1)
+
+[node name="Dach" type="Polygon2D" parent="Basis/Gebaeude"]
+polygon = PackedVector2Array(0, -34, 34, -18, 34, 18, 0, 34, -34, 18, -34, -18)
+color = Color(0.30, 0.34, 0.28, 1)
+
+[node name="Tor" type="Polygon2D" parent="Basis/Gebaeude"]
+polygon = PackedVector2Array(0, -16, 14, -8, 14, 8, 0, 16, -14, 8, -14, -8)
+color = Color(0.29, 0.23, 0.16, 1)
+
+[node name="FensterLinks" type="Polygon2D" parent="Basis/Gebaeude"]
+polygon = PackedVector2Array(0, -30, 10, -24, 10, -14, 0, -8, -10, -14, -10, -24)
+color = Color(0.65, 0.78, 0.70, 0.72)
+
+[node name="FensterRechts" type="Polygon2D" parent="Basis/Gebaeude"]
+polygon = PackedVector2Array(0, 30, 10, 24, 10, 14, 0, 8, -10, 14, -10, 24)
+color = Color(0.65, 0.78, 0.70, 0.72)
+
+[node name="SchadenA" type="Polygon2D" parent="Basis/Gebaeude"]
+visible = false
+polygon = PackedVector2Array(-24, -6, -10, -16, 2, -4, -12, 8)
+color = Color(0.25, 0.22, 0.20, 0.92)
+
+[node name="SchadenB" type="Polygon2D" parent="Basis/Gebaeude"]
+visible = false
+polygon = PackedVector2Array(12, 10, 26, 0, 34, 14, 20, 24)
+color = Color(0.25, 0.22, 0.20, 0.92)
+
+[node name="Benutzeroberflaeche" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("3_hud")
+
+[node name="Oberflaeche" type="Control" parent="Benutzeroberflaeche"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Kopfleiste" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 62.0
+grow_horizontal = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Leiste" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="VorratGruppe" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+layout_mode = 2
+tooltip_text = "Vorräte"
+theme_override_constants/separation = 6
+
+[node name="VorratIcon" type="TextureRect" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/VorratGruppe"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_vorrat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VorratText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/VorratGruppe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_type_variation = &"WertLabel"
+text = "180"
+
+[node name="BasisGruppe" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+layout_mode = 2
+tooltip_text = "Bunkerleben"
+theme_override_constants/separation = 6
+
+[node name="BasisIcon" type="TextureRect" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/BasisGruppe"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_herz")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BasisText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/BasisGruppe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+theme_type_variation = &"WertLabel"
+text = "20"
+
+[node name="BasisBalken" type="ProgressBar" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/BasisGruppe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"BunkerBalken"
+max_value = 20.0
+step = 1.0
+value = 20.0
+show_percentage = false
+
+[node name="WellenGruppe" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+layout_mode = 2
+tooltip_text = "Aktuelle Welle"
+theme_override_constants/separation = 6
+
+[node name="WellenIcon" type="TextureRect" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/WellenGruppe"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_welle")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WellenText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/WellenGruppe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+theme_type_variation = &"WertLabel"
+text = "0"
+
+[node name="NaechsteGruppe" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ZombieIcon" type="TextureRect" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/NaechsteGruppe"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_zombies")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NaechsteWelleText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste/NaechsteGruppe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"WertLabel"
+text = "0"
+
+[node name="BuffText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KennungLabel"
+text = "Boni"
+
+[node name="Abstand" type="Control" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WellenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(196, 0)
+layout_mode = 2
+tooltip_text = "Nächste Welle starten (Leertaste)"
+theme_type_variation = &"AkzentKnopf"
+text = "Welle 1 starten"
+icon = ExtResource("6_welle")
+
+[node name="AdminKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Admin-Menü (F1)"
+text = "Admin"
+icon = ExtResource("8_admin")
+
+[node name="MenuKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/Kopfleiste/Leiste"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Einsatzmenü (F2 oder Esc)"
+text = "Menü"
+icon = ExtResource("9_menu")
+
+[node name="MeldungsPanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -50.0
+offset_right = -272.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MeldungPanel"
+
+[node name="MeldungText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/MeldungsPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bereit."
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="DebugText" type="Label" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 70.0
+offset_right = 536.0
+offset_bottom = 94.0
+text = "Debug"
+
+[node name="DebugOverlay" type="Control" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RechteSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -256.0
+offset_top = 74.0
+offset_right = -16.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Baupanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte"]
+layout_mode = 2
+theme_type_variation = &"HudPanel"
+
+[node name="BauSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Baupanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BauTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Baupanel/BauSpalte"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+text = "Bauen"
+
+[node name="TurmKnopfleiste" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Baupanel/BauSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="InventarText" type="RichTextLabel" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Baupanel/BauSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="Auswahlpanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudPanel"
+
+[node name="AuswahlSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AuswahlKopf" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+layout_mode = 2
+
+[node name="AuswahlTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte/AuswahlKopf"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitelLabel"
+text = "Turm"
+
+[node name="StufeText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte/AuswahlKopf"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KennungLabel"
+text = "Stufe 1/6"
+
+[node name="AuswahlText" type="RichTextLabel" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="ZielmodusKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Zielmodus wechseln (T)"
+text = "Zielmodus: Automatik"
+
+[node name="AufwertenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Turm aufwerten (U)"
+theme_type_variation = &"AkzentKnopf"
+text = "Aufwerten"
+
+[node name="AbrissKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Turm abreißen, 60 % der Kosten zurück (Entf)"
+theme_type_variation = &"GefahrKnopf"
+text = "Abreißen"
+icon = ExtResource("10_abriss")
+
+[node name="SpezialTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HinweisLabel"
+text = "Spezialisierung wählen:"
+
+[node name="SpezialKnopfA" type="Button" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SpezialKnopf"
+text = "Option A"
+
+[node name="SpezialKnopfB" type="Button" parent="Benutzeroberflaeche/Oberflaeche/RechteSpalte/Auswahlpanel/AuswahlSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SpezialKnopf"
+text = "Option B"
+
+[node name="AdminPanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 74.0
+offset_right = 316.0
+offset_bottom = 110.0
+theme_type_variation = &"HudPanel"
+
+[node name="AdminSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AdminTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+text = "Admin (F1)"
+
+[node name="AdminInfoText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HinweisLabel"
+text = "Auto-Wellen aus · Auto-Drops aus"
+autowrap_mode = 3
+
+[node name="AdminLeistungText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HinweisLabel"
+text = "FPS 0"
+autowrap_mode = 3
+
+[node name="Aktionsleiste" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VorraeteKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte/Aktionsleiste"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+100 Vorräte"
+
+[node name="BasisKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte/Aktionsleiste"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+5 Bunker"
+
+[node name="AutoWellenKnopf" type="CheckBox" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Wellen automatisch starten"
+
+[node name="AutoDropsKnopf" type="CheckBox" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Drops automatisch aufheben"
+
+[node name="RundenZeile" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="RundenLabel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte/RundenZeile"]
+layout_mode = 2
+text = "Nächste Runde"
+
+[node name="RundenEingabe" type="SpinBox" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte/RundenZeile"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 999.0
+value = 1.0
+
+[node name="RundenSetzenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/AdminPanel/AdminSpalte/RundenZeile"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Setzen"
+
+[node name="GameoverSchleier" type="ColorRect" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.02, 0.74)
+
+[node name="GameoverPanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -40.0
+offset_right = 240.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DialogPanel"
+
+[node name="GameoverSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/GameoverPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GameoverTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/GameoverPanel/GameoverSpalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+theme_override_font_sizes/font_size = 30
+text = "Stellung verloren"
+horizontal_alignment = 1
+
+[node name="GameoverText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/GameoverPanel/GameoverSpalte"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+text = "Die Stellung wurde überrannt."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="GameoverKnopfleiste" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/GameoverPanel/GameoverSpalte"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NeustartKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/GameoverPanel/GameoverSpalte/GameoverKnopfleiste"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AkzentKnopf"
+text = "Neustart"
+icon = ExtResource("11_neustart")
+
+[node name="HauptmenueKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/GameoverPanel/GameoverSpalte/GameoverKnopfleiste"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hauptmenü"
+icon = ExtResource("12_hauptmenue")
+
+[node name="SystemSchleier" type="ColorRect" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.02, 0.62)
+
+[node name="SystemPanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -40.0
+offset_right = 220.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DialogPanel"
+
+[node name="SystemSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SystemTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+theme_override_font_sizes/font_size = 24
+text = "Einsatzmenü"
+horizontal_alignment = 1
+
+[node name="FortsetzenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_type_variation = &"AkzentKnopf"
+text = "Fortsetzen"
+
+[node name="SystemNeustartKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Neustart"
+icon = ExtResource("11_neustart")
+
+[node name="SystemHauptmenueKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Hauptmenü"
+icon = ExtResource("12_hauptmenue")
+
+[node name="BeendenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_type_variation = &"GefahrKnopf"
+text = "Spiel beenden"
+icon = ExtResource("13_beenden")
+
+[node name="Trenner" type="HSeparator" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+layout_mode = 2
+
+[node name="SystemText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/SystemPanel/SystemSpalte"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"HinweisLabel"
+text = "Tasten: 1–7 Turmtyp · Leertaste nächste Welle · U aufwerten · T Zielmodus · Entf abreißen · Rechtsklick/Esc Auswahl aufheben · F1 Admin · F2 Menü"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AbrissSchleier" type="ColorRect" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.02, 0.02, 0.56)
+
+[node name="AbrissPanel" type="PanelContainer" parent="Benutzeroberflaeche/Oberflaeche"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -40.0
+offset_right = 220.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GefahrPanel"
+
+[node name="AbrissSpalte" type="VBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/AbrissPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="AbrissTitel" type="Label" parent="Benutzeroberflaeche/Oberflaeche/AbrissPanel/AbrissSpalte"]
+layout_mode = 2
+theme_type_variation = &"TitelLabel"
+theme_override_font_sizes/font_size = 22
+text = "Abriss bestätigen"
+horizontal_alignment = 1
+
+[node name="AbrissText" type="Label" parent="Benutzeroberflaeche/Oberflaeche/AbrissPanel/AbrissSpalte"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+text = "Willst du den Turm wirklich abreißen?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AbrissKnopfleiste" type="HBoxContainer" parent="Benutzeroberflaeche/Oberflaeche/AbrissPanel/AbrissSpalte"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AbrissAbbrechenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/AbrissPanel/AbrissSpalte/AbrissKnopfleiste"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Abbrechen"
+
+[node name="AbrissBestaetigenKnopf" type="Button" parent="Benutzeroberflaeche/Oberflaeche/AbrissPanel/AbrissSpalte/AbrissKnopfleiste"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GefahrKnopf"
+text = "Ja, abreißen"
+icon = ExtResource("10_abriss")

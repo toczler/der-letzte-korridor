@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://szenen/spielfeld.tscn" id="1_basis"]
+[ext_resource type="Script" path="res://skripte/spielfeld_level4_setup.gd" id="2_setup"]
+
+[node name="SpielfeldLevel4" type="Node"]
+script = ExtResource("2_setup")
+
+[node name="Spielfeld" parent="." instance=ExtResource("1_basis")]
