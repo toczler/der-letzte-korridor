@@ -17,6 +17,7 @@ const STANDARD := {
 	"vollbild": false,
 	"aufloesung_index": 0,
 	"letzter_einsatzraum": 0,
+	"sprache": "",
 	"rangliste": [0, 0, 0, 0, 0],
 	"ranglisten_pro_karte": {
 		"Einsatzraum 1": [0, 0, 0, 0, 0],

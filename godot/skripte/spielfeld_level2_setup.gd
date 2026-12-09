@@ -139,7 +139,7 @@ func _ready() -> void:
 	basis.get_node("Gebaeude/FensterRechts").color = Color(0.92, 0.70, 0.44, 0.50)
 	spielfeld._basis_darstellung_aktualisieren()
 	spielfeld.anwenden_level_meta()
-	spielfeld.meldung_text.text = "Einsatzraum 2 aktiv. Flammenwerfer verfügbar."
+	spielfeld.meldung_text.text = tr("Einsatzraum 2 aktiv. Flammenwerfer verfügbar.")
 
 
 func _setze_level_meta() -> void:

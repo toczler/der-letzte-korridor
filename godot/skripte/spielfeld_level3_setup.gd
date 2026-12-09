@@ -100,7 +100,7 @@ func _ready() -> void:
 	_baue_umweltdetails(spielfeld)
 	spielfeld._basis_darstellung_aktualisieren()
 	spielfeld.anwenden_level_meta()
-	spielfeld.meldung_text.text = "Einsatzraum 3 aktiv. Luftabwehr um den Bunker aufbauen."
+	spielfeld.meldung_text.text = tr("Einsatzraum 3 aktiv. Luftabwehr um den Bunker aufbauen.")
 
 
 func _setze_level_meta() -> void:

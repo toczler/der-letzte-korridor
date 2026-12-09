@@ -149,7 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 static func _komma(wert: float, stellen: int) -> String:
-	return String.num(wert, stellen).pad_decimals(stellen).replace(".", ",")
+	var text := String.num(wert, stellen).pad_decimals(stellen)
+	return text.replace(".", ",") if TranslationServer.get_locale().begins_with("de") else text
 
 
 func maus_ueber_oberflaeche() -> bool:
@@ -174,9 +175,9 @@ func zeige_ressourcen(vorrate: int, basisleben: int, basis_max: int, welle: int)
 
 func zeige_welle(laeuft: bool, verbleibend: int, naechste_nummer: int, naechste_anzahl: int, naechster_titel: String) -> void:
 	_wellen_knopf.disabled = laeuft
-	_wellen_knopf.text = ("Welle läuft · %d" % verbleibend) if laeuft else ("Welle %d starten" % naechste_nummer)
+	_wellen_knopf.text = (tr("Welle läuft · %d") % verbleibend) if laeuft else (tr("Welle %d starten") % naechste_nummer)
 	_naechste_welle_text.text = str(naechste_anzahl)
-	_naechste_welle_text.tooltip_text = "Nächste Welle: %d Gegner (%s)" % [naechste_anzahl, naechster_titel]
+	_naechste_welle_text.tooltip_text = tr("Nächste Welle: %d Gegner (%s)") % [naechste_anzahl, tr(naechster_titel)]
 
 
 func zeige_buffs(text: String) -> void:
@@ -199,8 +200,8 @@ func setze_turmtypen(eintraege: Array) -> void:
 		knopf.focus_mode = Control.FOCUS_NONE
 		knopf.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		knopf.custom_minimum_size = Vector2(0, 34)
-		knopf.text = "%d   %s" % [index + 1, typ]
-		knopf.tooltip_text = "%s (Taste %d)\n%s" % [typ, index + 1, String(eintrag["beschreibung"])]
+		knopf.text = "%d   %s" % [index + 1, tr(typ)]
+		knopf.tooltip_text = tr("%s (Taste %d)\n%s") % [tr(typ), index + 1, tr(String(eintrag["beschreibung"]))]
 		var kosten := Label.new()
 		kosten.theme_type_variation = &"KennungLabel"
 		kosten.text = str(int(eintrag["kosten"]))
@@ -224,8 +225,8 @@ func zeige_turmwahl(aktiver_typ: String, vorrate: int, daten: Dictionary) -> voi
 	if daten.is_empty():
 		_inventar_text.text = ""
 		return
-	_inventar_text.text = "%s\n[color=%s]Reichweite %.0f · Schaden %.0f\nSchuss alle %s s[/color]" % [
-		String(daten.get("beschreibung", "")),
+	_inventar_text.text = tr("%s\n[color=%s]Reichweite %.0f · Schaden %.0f\nSchuss alle %s s[/color]") % [
+		tr(String(daten.get("beschreibung", ""))),
 		GEDIMMT,
 		float(daten.get("reichweite", 0.0)),
 		float(daten.get("schaden", 0.0)),
@@ -237,29 +238,29 @@ func zeige_auswahl(daten: Dictionary, vorrate: int) -> void:
 	_auswahl_panel.visible = not daten.is_empty()
 	if daten.is_empty():
 		return
-	_auswahl_titel.text = String(daten.get("typ", "Turm"))
-	_stufe_text.text = "Stufe %d/%d" % [int(daten.get("stufe", 1)), int(daten.get("max_stufe", 6))]
+	_auswahl_titel.text = tr(String(daten.get("typ", "Turm")))
+	_stufe_text.text = tr("Stufe %d/%d") % [int(daten.get("stufe", 1)), int(daten.get("max_stufe", 6))]
 	var zeilen: Array[String] = [
 		"[table=2]",
-		"[cell]Schaden   [/cell][cell]%.0f[/cell]" % float(daten.get("schaden", 0.0)),
-		"[cell]Reichweite   [/cell][cell]%.0f[/cell]" % float(daten.get("reichweite", 0.0)),
-		"[cell]Krit   [/cell][cell]%.0f %% · ×%s[/cell]" % [float(daten.get("krit_chance", 0.0)) * 100.0, _komma(float(daten.get("krit_schaden_faktor", 1.7)), 2)],
-		"[cell]Abschüsse   [/cell][cell]%d[/cell]" % int(daten.get("getoetete_zombies", 0)),
-		"[cell]Gesamtschaden   [/cell][cell]%.0f[/cell]" % float(daten.get("verursachter_schaden", 0.0)),
+		tr("[cell]Schaden   [/cell][cell]%.0f[/cell]") % float(daten.get("schaden", 0.0)),
+		tr("[cell]Reichweite   [/cell][cell]%.0f[/cell]") % float(daten.get("reichweite", 0.0)),
+		tr("[cell]Krit   [/cell][cell]%.0f %% · ×%s[/cell]") % [float(daten.get("krit_chance", 0.0)) * 100.0, _komma(float(daten.get("krit_schaden_faktor", 1.7)), 2)],
+		tr("[cell]Abschüsse   [/cell][cell]%d[/cell]") % int(daten.get("getoetete_zombies", 0)),
+		tr("[cell]Gesamtschaden   [/cell][cell]%.0f[/cell]") % float(daten.get("verursachter_schaden", 0.0)),
 		"[/table]"
 	]
 	if String(daten.get("spezialisierung_name", "")) != "":
-		zeilen.append("[color=%s]Spezialisierung:[/color] %s" % [GEDIMMT, String(daten["spezialisierung_name"])])
+		zeilen.append(tr("[color=%s]Spezialisierung:[/color] %s") % [GEDIMMT, tr(String(daten["spezialisierung_name"]))])
 	_auswahl_text.text = "\n".join(zeilen)
-	_zielmodus_knopf.text = "Zielmodus: %s" % String(daten.get("zielmodus", "Automatik"))
+	_zielmodus_knopf.text = tr("Zielmodus: %s") % tr(String(daten.get("zielmodus", "Automatik")))
 	if bool(daten.get("kann_aufwerten", false)):
 		var kosten := int(daten.get("upgrade_kosten", 0))
-		_aufwerten_knopf.text = "Aufwerten · %d" % kosten
+		_aufwerten_knopf.text = tr("Aufwerten · %d") % kosten
 		_aufwerten_knopf.disabled = vorrate < kosten
 	else:
-		_aufwerten_knopf.text = "Maximalstufe"
+		_aufwerten_knopf.text = tr("Maximalstufe")
 		_aufwerten_knopf.disabled = true
-	_abriss_knopf.text = "Abreißen · +%d" % int(daten.get("rueckbau_vorraete", 0))
+	_abriss_knopf.text = tr("Abreißen · +%d") % int(daten.get("rueckbau_vorraete", 0))
 	var spezialisierungen: Array = daten.get("spezialisierungen", [])
 	var kann_spezialisieren := bool(daten.get("kann_spezialisieren", false))
 	_spezial_titel.visible = kann_spezialisieren
@@ -268,8 +269,8 @@ func zeige_auswahl(daten: Dictionary, vorrate: int) -> void:
 		var knopf: Button = knoepfe[index]
 		knopf.visible = kann_spezialisieren and index < spezialisierungen.size()
 		if index < spezialisierungen.size():
-			knopf.text = String(spezialisierungen[index]["daten"]["name"])
-			knopf.tooltip_text = String(spezialisierungen[index]["daten"]["beschreibung"])
+			knopf.text = tr(String(spezialisierungen[index]["daten"]["name"]))
+			knopf.tooltip_text = tr(String(spezialisierungen[index]["daten"]["beschreibung"]))
 
 
 func admin_sichtbar() -> bool:
@@ -296,7 +297,7 @@ func zeige_abriss_dialog(sichtbar: bool, turmtyp: String = "") -> void:
 	_abriss_schleier.visible = sichtbar
 	_abriss_panel.visible = sichtbar
 	if sichtbar:
-		_abriss_text.text = "Willst du %s wirklich abreißen?" % turmtyp
+		_abriss_text.text = tr("Willst du %s wirklich abreißen?") % tr(turmtyp)
 
 
 func zeige_systemmenue(sichtbar: bool) -> void:

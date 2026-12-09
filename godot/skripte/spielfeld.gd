@@ -9,6 +9,7 @@ const ZOMBIE_SZENE := preload("res://szenen/zombie.tscn")
 const TURM_SZENE := preload("res://szenen/turm.tscn")
 const DROP_OBJEKT_SZENE := preload("res://szenen/drop_objekt.tscn")
 const AUDIO_EINSTELLUNGEN := preload("res://skripte/audio_einstellungen.gd")
+const SPRACHE := preload("res://skripte/sprache.gd")
 const KLANG := preload("res://skripte/klang_bibliothek.gd")
 const SPIEL_DATEN := preload("res://skripte/spiel_daten.gd")
 const TURM_DATEN := SPIEL_DATEN.TURM_DATEN
@@ -82,6 +83,7 @@ var _wellen_spawn_zielabstand: float = 38.0
 
 
 func _ready() -> void:
+	SPRACHE.einrichten()
 	# Test and balance tools set this flag; they must change neither the
 	# leaderboard nor the player's performance log.
 	if Engine.has_meta("werkzeuglauf"):
@@ -105,7 +107,7 @@ func _ready() -> void:
 	_kamera_standard_zoom = spielkamera.zoom
 	_perf_log_initialisieren()
 	anwenden_level_meta()
-	_melde("Bereit. Wähle einen Turmtyp und sichere die Strecke.")
+	_melde(tr("Bereit. Wähle einen Turmtyp und sichere die Strecke."))
 
 
 func _hud_verbinden() -> void:
@@ -205,14 +207,14 @@ func _auswahl_aktualisieren() -> void:
 func _buffanzeige_aktualisieren() -> void:
 	var teile: Array[String] = []
 	if _bonus_reichweite_wellen > 0:
-		teile.append("Reichweite +%.0f (%d)" % [_bonus_reichweite_wert, _bonus_reichweite_wellen])
+		teile.append(tr("Reichweite +%.0f (%d)") % [_bonus_reichweite_wert, _bonus_reichweite_wellen])
 	if _bonus_krit_wellen > 0:
-		teile.append("Krit +%.0f%% (%d)" % [_bonus_krit_wert * 100.0, _bonus_krit_wellen])
+		teile.append(tr("Krit +%.0f%% (%d)") % [_bonus_krit_wert * 100.0, _bonus_krit_wellen])
 	hud.zeige_buffs(" · ".join(teile))
 
 
 func _admin_info_aktualisieren() -> void:
-	hud.zeige_admin_info("Auto-Wellen %s · Auto-Drops %s" % ["an" if _auto_wellen_aktiv else "aus", "an" if _auto_drops_aktiv else "aus"])
+	hud.zeige_admin_info(tr("Auto-Wellen %s · Auto-Drops %s") % [tr("an") if _auto_wellen_aktiv else tr("aus"), tr("an") if _auto_drops_aktiv else tr("aus")])
 
 
 func _basis_darstellung_aktualisieren() -> void:
@@ -239,17 +241,17 @@ func _bei_turmtyp_gewaehlt(typ_name: String) -> void:
 	aktiver_turm_typ = typ_name
 	_anzeige_aktualisieren()
 	_bauvorschau.queue_redraw()
-	_melde("Ausgewählt: %s." % typ_name)
+	_melde(tr("Ausgewählt: %s.") % tr(typ_name))
 
 
 func _bei_baufeld_geklickt(feld: Area2D) -> void:
 	var feld_id := String(feld.name)
 	if _ist_feld_belegt(feld_id):
-		_melde("%s ist bereits belegt." % _bauplatz_name(feld_id))
+		_melde(tr("%s ist bereits belegt.") % _bauplatz_name(feld_id))
 		return
 	var daten: Dictionary = _hole_turmdaten(aktiver_turm_typ)
 	if vorrate < int(daten["kosten"]):
-		_melde("Nicht genug Vorräte für %s (%d nötig)." % [aktiver_turm_typ, int(daten["kosten"])])
+		_melde(tr("Nicht genug Vorräte für %s (%d nötig).") % [tr(aktiver_turm_typ), int(daten["kosten"])])
 		return
 	platziere_turm(feld_id, feld.global_position)
 
@@ -258,7 +260,7 @@ func platziere_turm(feld_id: String, position: Vector2) -> void:
 	var daten: Dictionary = _hole_turmdaten(aktiver_turm_typ)
 	var turm = TURM_SZENE.instantiate()
 	if not turm.has_method("richte_ein"):
-		_melde("Turm konnte nicht geladen werden.")
+		_melde(tr("Turm konnte nicht geladen werden."))
 		return
 	turm.global_position = position
 	turm.richte_ein(aktiver_turm_typ, daten)
@@ -273,7 +275,7 @@ func platziere_turm(feld_id: String, position: Vector2) -> void:
 	if feld != null:
 		feld.setze_markierung(true)
 	_bauvorschau.queue_redraw()
-	_melde("%s errichtet auf %s." % [aktiver_turm_typ, _bauplatz_name(feld_id)])
+	_melde(tr("%s errichtet auf %s.") % [tr(aktiver_turm_typ), _bauplatz_name(feld_id)])
 	_auswahl_setzen(turm)
 
 
@@ -281,10 +283,10 @@ func _bei_baufeld_hover(feld: Area2D, aktiv: bool) -> void:
 	if not aktiv or _spiel_verloren:
 		return
 	if _ist_feld_belegt(feld.name):
-		_melde("%s ist belegt. Klick auf den Turm zeigt Details." % _bauplatz_name(feld.name))
+		_melde(tr("%s ist belegt. Klick auf den Turm zeigt Details.") % _bauplatz_name(feld.name))
 		return
 	var daten: Dictionary = _hole_turmdaten(aktiver_turm_typ)
-	_melde("Bauen auf %s: %s für %d Vorräte." % [_bauplatz_name(feld.name), aktiver_turm_typ, int(daten["kosten"])])
+	_melde(tr("Bauen auf %s: %s für %d Vorräte.") % [_bauplatz_name(feld.name), tr(aktiver_turm_typ), int(daten["kosten"])])
 
 
 func _bei_turm_statistik_geaendert(turm) -> void:
@@ -315,30 +317,30 @@ func _turm_aufwerten() -> void:
 	if not _kann_handeln():
 		return
 	if not _turm_gueltig(ausgewaehlter_turm):
-		_melde("Kein Turm ausgewählt.")
+		_melde(tr("Kein Turm ausgewählt."))
 		return
 	var daten: Dictionary = ausgewaehlter_turm.lese_status()
 	if not bool(daten.get("kann_aufwerten", true)):
-		_melde("Dieser Turm hat die Maximalstufe erreicht.")
+		_melde(tr("Dieser Turm hat die Maximalstufe erreicht."))
 		return
 	var kosten: int = int(daten["upgrade_kosten"])
 	if vorrate < kosten:
-		_melde("Nicht genug Vorräte für das Upgrade (%d nötig)." % kosten)
+		_melde(tr("Nicht genug Vorräte für das Upgrade (%d nötig).") % kosten)
 		return
 	vorrate -= kosten
 	if not ausgewaehlter_turm.aufwerten():
 		vorrate += kosten
-		_melde("Upgrade konnte nicht ausgeführt werden.")
+		_melde(tr("Upgrade konnte nicht ausgeführt werden."))
 		return
 	ausgewaehlter_turm.setze_ausgewaehlt(true)
-	_melde("%s auf Stufe %d aufgewertet." % [daten["typ"], int(daten["stufe"]) + 1])
+	_melde(tr("%s auf Stufe %d aufgewertet.") % [tr(String(daten["typ"])), int(daten["stufe"]) + 1])
 	_anzeige_aktualisieren()
 
 
 func _zielmodus_wechseln() -> void:
 	if not _kann_handeln() or not _turm_gueltig(ausgewaehlter_turm):
 		return
-	_melde("Zielmodus: %s." % ausgewaehlter_turm.zyklus_zielmodus())
+	_melde(tr("Zielmodus: %s.") % tr(ausgewaehlter_turm.zyklus_zielmodus()))
 	_auswahl_aktualisieren()
 
 
@@ -350,7 +352,7 @@ func _spezialisieren(index: int) -> void:
 		return
 	var eintrag: Dictionary = spezialisierungen[index]
 	if ausgewaehlter_turm.spezialisiere(String(eintrag["id"])):
-		_melde("Spezialisierung aktiv: %s." % String(eintrag["daten"]["name"]))
+		_melde(tr("Spezialisierung aktiv: %s.") % tr(String(eintrag["daten"]["name"])))
 		_auswahl_aktualisieren()
 
 
@@ -358,7 +360,7 @@ func _abriss_anfragen() -> void:
 	if not _kann_handeln():
 		return
 	if not _turm_gueltig(ausgewaehlter_turm):
-		_melde("Kein Turm ausgewählt.")
+		_melde(tr("Kein Turm ausgewählt."))
 		return
 	_abrissdialog_offen = true
 	hud.zeige_abriss_dialog(true, String(ausgewaehlter_turm.lese_status().get("typ", "Turm")))
@@ -380,7 +382,7 @@ func _abriss_ausfuehren() -> void:
 	var feld_id := String(ausgewaehlter_turm.get_meta("feld_id", ""))
 	if feld_id == "":
 		_abrissdialog_schliessen()
-		_melde("Turm kann nicht abgerissen werden.")
+		_melde(tr("Turm kann nicht abgerissen werden."))
 		return
 	var erstattung := int(daten.get("rueckbau_vorraete", 0))
 	vorrate += erstattung
@@ -392,7 +394,7 @@ func _abriss_ausfuehren() -> void:
 	ausgewaehlter_turm = null
 	_abrissdialog_schliessen()
 	_bauvorschau.queue_redraw()
-	_melde("Turm abgerissen. Rückerstattung: %d Vorräte." % erstattung)
+	_melde(tr("Turm abgerissen. Rückerstattung: %d Vorräte.") % erstattung)
 	_anzeige_aktualisieren()
 
 
@@ -446,7 +448,7 @@ func _ist_feld_belegt(feld_id: String) -> bool:
 
 func _bauplatz_name(feld_id: String) -> String:
 	var index := BAUPLATZ_REIHENFOLGE.find(feld_id)
-	return "Bauplatz" if index == -1 else "Bauplatz %d" % (index + 1)
+	return tr("Bauplatz") if index == -1 else tr("Bauplatz %d") % (index + 1)
 
 
 # Shows the range of the selected tower type while hovering over a free build spot.
@@ -475,7 +477,7 @@ func _welle_anfordern() -> void:
 	if not _kann_handeln():
 		return
 	if laufende_zombies > 0:
-		_melde("Welle läuft bereits.")
+		_melde(tr("Welle läuft bereits."))
 		return
 	starte_welle()
 
@@ -520,7 +522,7 @@ func starte_welle() -> void:
 			"typ_daten": zombie_typ.duplicate(true),
 			"geschwindigkeit": float(plan["geschwindigkeit"]) * float(zombie_typ["tempo_faktor"])
 		})
-	_melde("Welle %d beginnt: %s" % [aktuelle_welle, plan["titel"]])
+	_melde(tr("Welle %d beginnt: %s") % [aktuelle_welle, tr(String(plan["titel"]))])
 	_planung_auffuellen()
 	_anzeige_aktualisieren()
 	if _wellen_spawn_ausstehend > 0:
@@ -593,7 +595,7 @@ func _bei_zombie_beseitigt(basis_getroffen: bool, belohnung: int = 0, daten: Dic
 		if bool(get_meta("debug_luftmarkierung", false)):
 			print("LUFT_DEBUG Treffer ", typ_name_beseitigt, " bei ", daten.get("position", Vector2.ZERO))
 		basisleben -= basis_schaden
-		_melde(("Brandläufer durchgebrochen. Bunker erleidet %d Schaden." % basis_schaden) if typ_name_beseitigt == "Brandläufer" else ("Bunker getroffen: -%d." % basis_schaden))
+		_melde((tr("Brandläufer durchgebrochen. Bunker erleidet %d Schaden.") % basis_schaden) if typ_name_beseitigt == "Brandläufer" else (tr("Bunker getroffen: -%d.") % basis_schaden))
 	else:
 		vorrate += belohnung
 		_verarbeite_zombie_drop(daten)
@@ -603,7 +605,7 @@ func _bei_zombie_beseitigt(basis_getroffen: bool, belohnung: int = 0, daten: Dic
 	_basis_darstellung_aktualisieren()
 	_anzeige_aktualisieren()
 	if basisleben <= 0:
-		_spiel_verloren_anzeigen("Die Stellung wurde überrannt.")
+		_spiel_verloren_anzeigen(tr("Die Stellung wurde überrannt."))
 
 
 func _wellenzustand_pruefen(delta: float) -> void:
@@ -633,7 +635,7 @@ func _wellenzustand_pruefen(delta: float) -> void:
 				zombie.queue_free()
 		laufende_zombies = 0
 		_wellenleerlauf_zeit = 0.0
-		_melde("Hängende Welle bereinigt.")
+		_melde(tr("Hängende Welle bereinigt."))
 		_anzeige_aktualisieren()
 
 
@@ -803,25 +805,25 @@ func _on_drop_eingesammelt(art: String, wert: int, _position: Vector2) -> void:
 		"basis":
 			if basisleben < BASIS_MAX:
 				basisleben = min(basisleben + wert, BASIS_MAX)
-				_melde("Sanitätskiste aufgenommen. +%d Bunker." % wert)
+				_melde(tr("Sanitätskiste aufgenommen. +%d Bunker.") % wert)
 				_basis_darstellung_aktualisieren()
 			else:
 				vorrate += 5
-				_melde("Sanitätskiste umgewandelt. +5 Vorräte.")
+				_melde(tr("Sanitätskiste umgewandelt. +5 Vorräte."))
 		"reichweite":
 			_bonus_reichweite_wellen = max(_bonus_reichweite_wellen, wert)
-			_melde("Signalboje geborgen. +Reichweite für %d Wellen." % wert)
+			_melde(tr("Signalboje geborgen. +Reichweite für %d Wellen.") % wert)
 			_wende_turm_boni_an()
 		"krit":
 			_bonus_krit_wellen = max(_bonus_krit_wellen, wert)
-			_melde("Zielrechner geborgen. Mehr Krit-Chance für die nächste Welle.")
+			_melde(tr("Zielrechner geborgen. Mehr Krit-Chance für die nächste Welle."))
 			_wende_turm_boni_an()
 		"frost":
-			_melde("EMP-Zünder geborgen. Alle Zombies kurz verlangsamt.")
+			_melde(tr("EMP-Zünder geborgen. Alle Zombies kurz verlangsamt."))
 			_verlangsame_aktive_zombies(0.54, 2.4)
 		_:
 			vorrate += wert
-			_melde("Treibgut geborgen. +%d Vorräte." % wert)
+			_melde(tr("Treibgut geborgen. +%d Vorräte.") % wert)
 	_anzeige_aktualisieren()
 
 
@@ -855,32 +857,32 @@ func _admin_panel_umschalten() -> void:
 	if _systemmenue_offen or _spiel_verloren:
 		return
 	hud.setze_admin_sichtbar(not hud.admin_sichtbar())
-	_melde("Admin-Menü %s." % ("geöffnet" if hud.admin_sichtbar() else "geschlossen"))
+	_melde(tr("Admin-Menü %s.") % (tr("geöffnet") if hud.admin_sichtbar() else tr("geschlossen")))
 
 
 func _bei_admin_vorraete() -> void:
 	vorrate += 100
-	_melde("Admin: 100 Vorräte hinzugefügt.")
+	_melde(tr("Admin: 100 Vorräte hinzugefügt."))
 	_anzeige_aktualisieren()
 
 
 func _bei_admin_basis() -> void:
 	basisleben = min(basisleben + 5, BASIS_MAX)
-	_melde("Admin: Bunker repariert.")
+	_melde(tr("Admin: Bunker repariert."))
 	_basis_darstellung_aktualisieren()
 	_anzeige_aktualisieren()
 
 
 func _auto_wellen_setzen(aktiv: bool) -> void:
 	_auto_wellen_aktiv = aktiv
-	_melde("Auto-Wellen %s." % ("aktiv" if aktiv else "deaktiviert"))
+	_melde(tr("Auto-Wellen %s.") % (tr("aktiv") if aktiv else tr("deaktiviert")))
 	_admin_info_aktualisieren()
 	_auto_welle_pruefen()
 
 
 func _auto_drops_setzen(aktiv: bool) -> void:
 	_auto_drops_aktiv = aktiv
-	_melde("Auto-Drops %s." % ("aktiv" if aktiv else "deaktiviert"))
+	_melde(tr("Auto-Drops %s.") % (tr("aktiv") if aktiv else tr("deaktiviert")))
 	_admin_info_aktualisieren()
 	if _auto_drops_aktiv:
 		for drop in get_tree().get_nodes_in_group("drops"):
@@ -890,14 +892,14 @@ func _auto_drops_setzen(aktiv: bool) -> void:
 
 func _runde_setzen(zielrunde: int) -> void:
 	if laufende_zombies > 0 or _wellen_spawn_ausstehend > 0:
-		_melde("Runde kann nur zwischen Wellen gesetzt werden.")
+		_melde(tr("Runde kann nur zwischen Wellen gesetzt werden."))
 		return
 	zielrunde = maxi(1, zielrunde)
 	aktuelle_welle = zielrunde - 1
 	geplante_wellen.clear()
 	for index in range(3):
 		geplante_wellen.append(SPIEL_DATEN.zufallswelle(zielrunde + index, _wellenprofil()))
-	_melde("Nächste Welle auf Runde %d gesetzt." % zielrunde)
+	_melde(tr("Nächste Welle auf Runde %d gesetzt.") % zielrunde)
 	_anzeige_aktualisieren()
 
 
@@ -919,7 +921,7 @@ func _leistungsanzeige_aktualisieren(delta: float) -> void:
 	_perf_max_projektile_welle = max(_perf_max_projektile_welle, projektil_anzahl)
 	_perf_max_drops_welle = max(_perf_max_drops_welle, drop_anzahl)
 	if hud.admin_sichtbar():
-		hud.zeige_leistung("FPS %d · %.1f ms\nZombies %d · Türme %d\nProjektile %d · Drops %d\nPopups %d · Treffer %d\nOffene Spawns %d" % [fps, frame_ms, zombie_anzahl, turm_anzahl, projektil_anzahl, drop_anzahl, popup_anzahl, treffer_anzahl, _wellen_spawn_ausstehend])
+		hud.zeige_leistung(tr("FPS %d · %.1f ms\nZombies %d · Türme %d\nProjektile %d · Drops %d\nPopups %d · Treffer %d\nOffene Spawns %d") % [fps, frame_ms, zombie_anzahl, turm_anzahl, projektil_anzahl, drop_anzahl, popup_anzahl, treffer_anzahl, _wellen_spawn_ausstehend])
 	if frame_ms >= _perf_log_schwellwert_ms and _perf_log_sperre <= 0.0:
 		_perf_log_sperre = 1.5
 		_perf_log_schreiben(frame_ms, fps, zombie_anzahl, turm_anzahl, projektil_anzahl, drop_anzahl, popup_anzahl, treffer_anzahl)
@@ -992,7 +994,7 @@ func _systemmenue_oeffnen() -> void:
 		return
 	_systemmenue_offen = true
 	hud.zeige_systemmenue(true)
-	_melde("Einsatzmenü geöffnet.")
+	_melde(tr("Einsatzmenü geöffnet."))
 	get_tree().paused = true
 
 
@@ -1005,7 +1007,7 @@ func _systemmenue_schliessen() -> void:
 
 func _fortsetzen() -> void:
 	_systemmenue_schliessen()
-	_melde("Einsatz fortgesetzt.")
+	_melde(tr("Einsatz fortgesetzt."))
 	_auto_welle_pruefen()
 
 
@@ -1018,9 +1020,9 @@ func _spiel_verloren_anzeigen(text: String) -> void:
 	_systemmenue_schliessen()
 	_fortschritt_sichern()
 	laufende_zombies = 0
-	var bestwert_text := "Neuer Bestwert auf dieser Karte!" if aktuelle_welle > alter_bestwert else "Bestwert auf dieser Karte: Welle %d." % alter_bestwert
-	hud.zeige_gameover("Stellung verloren", "%s\nErreicht: Welle %d. %s" % [text, aktuelle_welle, bestwert_text])
-	_melde("Spiel verloren.")
+	var bestwert_text := tr("Neuer Bestwert auf dieser Karte!") if aktuelle_welle > alter_bestwert else tr("Bestwert auf dieser Karte: Welle %d.") % alter_bestwert
+	hud.zeige_gameover(tr("Stellung verloren"), tr("%s\nErreicht: Welle %d. %s") % [text, aktuelle_welle, bestwert_text])
+	_melde(tr("Spiel verloren."))
 	get_tree().paused = true
 
 

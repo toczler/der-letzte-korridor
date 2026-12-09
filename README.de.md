@@ -12,4 +12,4 @@ Entf abreißen · Esc/Rechtsklick Auswahl aufheben · F2 Einsatzmenü · F1 Admi
 
 **Selbst starten:** Godot 4.7 installieren, dann `godot --path godot`. Tests und Export: siehe [README.md](README.md).
 
-Oberfläche Deutsch, Code-Kommentare Englisch. Lizenz: MIT.
+Sprache Deutsch/Englisch unter Einstellungen im Hauptmenü. Code-Kommentare Englisch. Lizenz: MIT.

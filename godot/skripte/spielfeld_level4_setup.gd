@@ -145,7 +145,7 @@ func _ready() -> void:
 
 	spielfeld._basis_darstellung_aktualisieren()
 	spielfeld.anwenden_level_meta()
-	spielfeld.meldung_text.text = "Einsatzraum 4 aktiv. Küstennebel, Brandwind und Treibgut-Drops sind aktiv."
+	spielfeld.meldung_text.text = tr("Einsatzraum 4 aktiv. Küstennebel, Brandwind und Treibgut-Drops sind aktiv.")
 
 
 func _setze_level_meta() -> void:

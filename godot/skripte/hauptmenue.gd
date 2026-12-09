@@ -1,6 +1,7 @@
 extends Control
 
 const AUDIO_EINSTELLUNGEN := preload("res://skripte/audio_einstellungen.gd")
+const SPRACHE := preload("res://skripte/sprache.gd")
 const GEDIMMT := "#a4b09e"
 const AKZENT := "#edb854"
 const LEVELS := [
@@ -81,7 +82,9 @@ var _laedt: bool = true
 
 
 func _ready() -> void:
+	SPRACHE.einrichten()
 	_daten = AUDIO_EINSTELLUNGEN.lade()
+	_sprache_zeile_anlegen()
 	AUDIO_EINSTELLUNGEN.anwenden_anzeige()
 	_aufloesungen_fuellen()
 	_levels_fuellen()
@@ -102,7 +105,7 @@ func _ready() -> void:
 		_aufloesung_auswahl.visible = false
 	_start_knopf.grab_focus()
 	_laedt = false
-	_status_text.text = "Bereit. Einsatzraum wählen (1–4), Enter startet."
+	_status_text.text = tr("Bereit. Einsatzraum wählen (1–4), Enter startet.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -124,7 +127,7 @@ func _levels_fuellen() -> void:
 		knopf.button_group = _level_gruppe
 		knopf.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		knopf.custom_minimum_size = Vector2(0, 46)
-		knopf.text = "%d   %s · %s" % [index + 1, String(level["name"]), String(level["kurzname"])]
+		knopf.text = "%d   %s · %s" % [index + 1, tr(String(level["name"])), tr(String(level["kurzname"]))]
 		var bestwert := Label.new()
 		bestwert.theme_type_variation = &"KennungLabel"
 		bestwert.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -134,7 +137,7 @@ func _levels_fuellen() -> void:
 		bestwert.offset_right = -14.0
 		var rangliste: Array = AUDIO_EINSTELLUNGEN.hole_rangliste_fuer_karte(String(level["name"]))
 		var beste := int(rangliste[0]) if not rangliste.is_empty() else 0
-		bestwert.text = "Bestwert Welle %d" % beste if beste > 0 else "noch nicht gespielt"
+		bestwert.text = tr("Bestwert Welle %d") % beste if beste > 0 else tr("noch nicht gespielt")
 		knopf.add_child(bestwert)
 		knopf.pressed.connect(_level_waehlen.bind(index))
 		_level_liste.add_child(knopf)
@@ -145,27 +148,52 @@ func _level_waehlen(index: int) -> void:
 	_gewaehlt = clampi(index, 0, LEVELS.size() - 1)
 	_level_knoepfe[_gewaehlt].set_pressed_no_signal(true)
 	var level: Dictionary = LEVELS[_gewaehlt]
-	_detail_titel.text = "%s · %s" % [String(level["name"]), String(level["kurzname"])]
-	_detail_text.text = String(level["beschreibung"])
-	_turm_text.text = "[color=%s]Türme:[/color] %s\n[color=%s]Gegner:[/color] %s" % [GEDIMMT, ", ".join(PackedStringArray(level["tuerme"])), GEDIMMT, String(level["gegner"])]
+	_detail_titel.text = "%s · %s" % [tr(String(level["name"])), tr(String(level["kurzname"]))]
+	_detail_text.text = tr(String(level["beschreibung"]))
+	var turmnamen := PackedStringArray()
+	for turm in level["tuerme"]:
+		turmnamen.append(tr(String(turm)))
+	_turm_text.text = tr("[color=%s]Türme:[/color] %s\n[color=%s]Gegner:[/color] %s") % [GEDIMMT, ", ".join(turmnamen), GEDIMMT, tr(String(level["gegner"]))]
 	var tipps: Array[String] = []
 	for tipp in level["tipps"]:
 		# "•" instead of "▸": the fallback font in the browser has no "▸".
-		tipps.append("[color=%s]•[/color] %s" % [AKZENT, String(tipp)])
+		tipps.append("[color=%s]•[/color] %s" % [AKZENT, tr(String(tipp))])
 	_tipp_text.text = "\n".join(tipps)
 	var rangliste: Array = AUDIO_EINSTELLUNGEN.hole_rangliste_fuer_karte(String(level["name"]))
 	var zeilen: Array[String] = []
 	for platz in range(5):
 		var welle := int(rangliste[platz]) if platz < rangliste.size() else 0
-		zeilen.append("%d.  %s" % [platz + 1, ("Welle %d" % welle) if welle > 0 else "–"])
+		zeilen.append("%d.  %s" % [platz + 1, (tr("Welle %d") % welle) if welle > 0 else "–"])
 	_rangliste_text.text = "\n".join(zeilen)
 	if not _laedt:
 		_daten["letzter_einsatzraum"] = _gewaehlt
 		AUDIO_EINSTELLUNGEN.speichere(_daten)
 
 
+## Adds "Language" with a selection to the settings grid (3 columns: label, empty, selection).
+func _sprache_zeile_anlegen() -> void:
+	var raster := _vollbild_knopf.get_parent()
+	var titel := Label.new()
+	titel.text = "Sprache"
+	raster.add_child(titel)
+	raster.add_child(Control.new())
+	var auswahl := OptionButton.new()
+	auswahl.focus_mode = Control.FOCUS_NONE
+	for code in SPRACHE.SPRACHEN:
+		auswahl.add_item(SPRACHE.NAMEN[code])
+	auswahl.select(SPRACHE.SPRACHEN.find(SPRACHE.aktuelle()))
+	auswahl.item_selected.connect(_bei_sprache)
+	raster.add_child(auswahl)
+
+
+func _bei_sprache(index: int) -> void:
+	SPRACHE.setzen(SPRACHE.SPRACHEN[index])
+	# Texts built in code are only set in _ready(), so build the menu again.
+	get_tree().reload_current_scene()
+
+
 func _starten() -> void:
-	_status_text.text = "Operation startet."
+	_status_text.text = tr("Operation startet.")
 	get_tree().change_scene_to_file(String(LEVELS[_gewaehlt]["szene"]))
 
 
@@ -196,4 +224,4 @@ func _bei_einstellung(wert, schluessel: String) -> void:
 	if schluessel == "vollbild" or schluessel == "aufloesung_index":
 		AUDIO_EINSTELLUNGEN.anwenden_anzeige()
 	_einstellungen_anzeigen()
-	_status_text.text = "Einstellungen gespeichert."
+	_status_text.text = tr("Einstellungen gespeichert.")

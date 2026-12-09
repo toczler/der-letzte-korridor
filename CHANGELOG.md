@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 – 2026-12-09
+
+- English interface: language selection (Deutsch/English) under Settings in the main menu; the first start
+  follows the system language. Tower, enemy, wave and specialisation names, messages and tooltips are translated.
+- Decimal numbers use a point in English and a comma in German.
+
 ## 0.1.0 – 2026-12-09
 
 First public release, desktop only (Windows and Linux).

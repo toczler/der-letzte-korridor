@@ -25,7 +25,7 @@ func richte_ein(schaden: float, war_kritisch: bool, typ_name: String = "") -> vo
 		_flug_dauer = 1.18
 		_ziel_versatz = Vector2(randf_range(-8.0, 8.0), randf_range(-90.0, -64.0))
 	if war_kritisch:
-		$Text.text = "KRIT %s" % $Text.text
+		$Text.text = tr("KRIT %s") % $Text.text
 		$Text.add_theme_color_override("font_color", Color(1.0, 0.82, 0.24, 1.0))
 		$Text.add_theme_font_size_override("font_size", 22)
 		_flug_dauer = 1.65
