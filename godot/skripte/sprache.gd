@@ -261,6 +261,7 @@ const EN := {
 	"Zielrechner geborgen. Mehr Krit-Chance für die nächste Welle.": "Fire computer recovered. More crit chance for the next wave.",
 	"EMP-Zünder geborgen. Alle Zombies kurz verlangsamt.": "EMP detonator recovered. All zombies briefly slowed down.",
 	"Treibgut geborgen. +%d Vorräte.": "Flotsam recovered. +%d supplies.",
+	"Vorratskiste geborgen. +%d Vorräte.": "Supply crate recovered. +%d supplies.",
 	"Admin-Menü %s.": "Admin menu %s.",
 	"geöffnet": "opened",
 	"geschlossen": "closed",

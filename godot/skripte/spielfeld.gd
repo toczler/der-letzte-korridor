@@ -10,6 +10,10 @@ const TURM_SZENE := preload("res://szenen/turm.tscn")
 const DROP_OBJEKT_SZENE := preload("res://szenen/drop_objekt.tscn")
 const AUDIO_EINSTELLUNGEN := preload("res://skripte/audio_einstellungen.gd")
 const SPRACHE := preload("res://skripte/sprache.gd")
+const STRASSEN_KURVE := preload("res://skripte/strassen_kurve.gd")
+const GELAENDE_SHADER := preload("res://shader/gelaende.gdshader")
+const STRASSEN_SHADER := preload("res://shader/strasse.gdshader")
+const BUNKER_OPTIK := preload("res://skripte/bunker_optik.gd")
 const KLANG := preload("res://skripte/klang_bibliothek.gd")
 const SPIEL_DATEN := preload("res://skripte/spiel_daten.gd")
 const TURM_DATEN := SPIEL_DATEN.TURM_DATEN
@@ -80,6 +84,9 @@ var _wellen_spawn_bunker_ziel: Vector2 = Vector2.ZERO
 var _wellen_spawn_plan: Dictionary = {}
 var _wellen_spawn_typen: Array[Dictionary] = []
 var _wellen_spawn_zielabstand: float = 38.0
+# Smoothed zombie route and its position in the original waypoints (see _strassen_glaetten).
+var _route_glatt: Array[Vector2] = []
+var _route_stufen := PackedFloat32Array()
 
 
 func _ready() -> void:
@@ -107,6 +114,8 @@ func _ready() -> void:
 	_kamera_standard_zoom = spielkamera.zoom
 	_perf_log_initialisieren()
 	anwenden_level_meta()
+	# The level scripts (parent node) set road and route in their own _ready(), which runs after this one.
+	_strassen_glaetten.call_deferred()
 	_melde(tr("Bereit. Wähle einen Turmtyp und sichere die Strecke."))
 
 
@@ -558,6 +567,8 @@ func _einzelnen_wellen_zombie_spawnen() -> float:
 		zombie.global_position = spawn_punkt.global_position
 		route = _wegpunkte_als_array()
 	zombie.richte_ein(route, zombie_geschwindigkeit, float(_wellen_spawn_plan["leben"]) * float(zombie_typ["leben_faktor"]), zombie_typ)
+	if not _wellen_spawn_luftabwehr and route.size() == _route_stufen.size():
+		zombie.wegpunkt_stufen = _route_stufen
 	zombie.zombie_beseitigt.connect(_bei_zombie_beseitigt)
 	zombie_ebene.add_child(zombie)
 	_wellen_spawn_index += 1
@@ -576,6 +587,84 @@ func _wellen_spawn_naechstes_intervall_setzen(letzte_geschwindigkeit: float) -> 
 
 
 func _wegpunkte_als_array() -> Array[Vector2]:
+	if not _route_glatt.is_empty():
+		return _route_glatt.duplicate()
+	return _wegpunkte_roh()
+
+
+## The road as the maps define it: straight pieces with corners.
+## Road lines and zombie route become smooth curves through the same points.
+func _strassen_glaetten() -> void:
+	_gelaende_einrichten()
+	for linie: Line2D in [strasse_schatten, strasse, strasse_kern, strasse_glanz]:
+		linie.points = STRASSEN_KURVE.glaetten(linie.points)["punkte"]
+		linie.joint_mode = Line2D.LINE_JOINT_ROUND
+		linie.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		linie.end_cap_mode = Line2D.LINE_CAP_ROUND
+	_strassen_material_setzen()
+	var kurve: Dictionary = STRASSEN_KURVE.glaetten(PackedVector2Array(_wegpunkte_roh()))
+	_route_glatt.assign(Array(kurve["punkte"]))
+	_route_stufen = kurve["stufen"]
+	if not $Basis.has_node("Optik"):
+		var bunker := BUNKER_OPTIK.new()
+		bunker.name = "Optik"
+		$Basis.add_child(bunker)
+	var bunker_optik: Node2D = $Basis.get_node("Optik")
+	if _route_glatt.size() >= 2:
+		# Where the last stretch of road comes from, seen from the bunker.
+		var basis_ort: Vector2 = $Basis.global_position
+		var herkunft := _route_glatt[_route_glatt.size() - 1]
+		for k in range(_route_glatt.size() - 1, -1, -1):
+			herkunft = _route_glatt[k]
+			if herkunft.distance_to(basis_ort) > 60.0:
+				break
+		bunker_optik.eingang = (herkunft - basis_ort).angle() - $Basis.global_rotation
+
+
+## Dirt-road shader (ruts, gravel, frayed edges) on the road surface and its verge.
+## The shader needs UVs across the line, which Line2D only makes in a texture mode.
+func _strassen_material_setzen() -> void:
+	var bild := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	bild.fill(Color.WHITE)
+	var weiss := ImageTexture.create_from_image(bild)
+	# The pale grey halo read as a stray shadow: now a faint darker-grass fringe with the same frayed edge.
+	var halo := strasse_schatten.default_color
+	strasse_schatten.default_color = Color(0.20, 0.30, 0.14, halo.a * 0.55)
+	for eintrag in [[strasse_schatten, 0.0], [strasse, 0.0], [strasse_kern, 1.0]]:
+		var linie: Line2D = eintrag[0]
+		var material := ShaderMaterial.new()
+		material.shader = STRASSEN_SHADER
+		material.set_shader_parameter("spuren", eintrag[1])
+		material.set_shader_parameter("breite", linie.width)
+		linie.texture = weiss
+		linie.texture_mode = Line2D.LINE_TEXTURE_TILE
+		linie.material = material
+	# The thin highlight line ended halfway along the road; the ruts replace it.
+	strasse_glanz.visible = false
+
+
+## Terrain shader on the background; the level scripts have set its base colour by now.
+func _gelaende_einrichten() -> void:
+	var hintergrund: ColorRect = $Hintergrund
+	var material := ShaderMaterial.new()
+	material.shader = GELAENDE_SHADER
+	var basis := hintergrund.color
+	match _wellenprofil():
+		"insel":
+			material.set_shader_parameter("art", 1)
+		"luftabwehr":
+			material.set_shader_parameter("art", 2)
+			material.set_shader_parameter("flecken_farbe", basis.lerp(Color(0.62, 0.70, 0.62), 0.5))
+		_:
+			material.set_shader_parameter("art", 0)
+			material.set_shader_parameter("flecken_farbe", basis.lerp(Color(0.50, 0.62, 0.40), 0.45).darkened(0.04))
+	hintergrund.material = material
+	# The old light grid stripes only looked like stray shadows on the textured ground.
+	for streifen in ["RasterVertikalA", "RasterVertikalB", "RasterHorizontal"]:
+		get_node(streifen).visible = false
+
+
+func _wegpunkte_roh() -> Array[Vector2]:
 	var punkte: Array[Vector2] = []
 	var meta_punkte = get_meta("wegpunkte_array", [])
 	if meta_punkte is Array and not meta_punkte.is_empty():
@@ -601,7 +690,7 @@ func _bei_zombie_beseitigt(basis_getroffen: bool, belohnung: int = 0, daten: Dic
 		_verarbeite_zombie_drop(daten)
 	if laufende_zombies == 0 and basisleben > 0:
 		_wellenboni_nach_welle_abbauen()
-		_melde("Welle %d abgewehrt." % aktuelle_welle)
+		_melde(tr("Welle %d abgewehrt.") % aktuelle_welle)
 	_basis_darstellung_aktualisieren()
 	_anzeige_aktualisieren()
 	if basisleben <= 0:
@@ -617,7 +706,9 @@ func _wellenzustand_pruefen(delta: float) -> void:
 	if zombie_ebene.get_child_count() == 0 and _wellen_spawn_ausstehend <= 0:
 		laufende_zombies = 0
 		_wellenleerlauf_zeit = 0.0
-		_melde("Welle %d abgewehrt." % aktuelle_welle)
+		# Fix 2026-12-09: a wave that ends here also counts down the wave bonuses.
+		_wellenboni_nach_welle_abbauen()
+		_melde(tr("Welle %d abgewehrt.") % aktuelle_welle)
 		_anzeige_aktualisieren()
 		return
 	if _wellen_spawn_ausstehend > 0:
@@ -635,6 +726,7 @@ func _wellenzustand_pruefen(delta: float) -> void:
 				zombie.queue_free()
 		laufende_zombies = 0
 		_wellenleerlauf_zeit = 0.0
+		_wellenboni_nach_welle_abbauen()
 		_melde(tr("Hängende Welle bereinigt."))
 		_anzeige_aktualisieren()
 
@@ -801,6 +893,9 @@ func _spawn_drop_objekt(position: Vector2, art: String, wert: int) -> void:
 
 
 func _on_drop_eingesammelt(art: String, wert: int, _position: Vector2) -> void:
+	# Fix 2026-12-09: bonuses count down when a wave ends. Picked up during a wave, the running
+	# wave does not count, otherwise "for the next wave" would already end with this one.
+	var bonus_wellen := wert + 1 if laufende_zombies > 0 else wert
 	match art:
 		"basis":
 			if basisleben < BASIS_MAX:
@@ -811,11 +906,11 @@ func _on_drop_eingesammelt(art: String, wert: int, _position: Vector2) -> void:
 				vorrate += 5
 				_melde(tr("Sanitätskiste umgewandelt. +5 Vorräte."))
 		"reichweite":
-			_bonus_reichweite_wellen = max(_bonus_reichweite_wellen, wert)
+			_bonus_reichweite_wellen = max(_bonus_reichweite_wellen, bonus_wellen)
 			_melde(tr("Signalboje geborgen. +Reichweite für %d Wellen.") % wert)
 			_wende_turm_boni_an()
 		"krit":
-			_bonus_krit_wellen = max(_bonus_krit_wellen, wert)
+			_bonus_krit_wellen = max(_bonus_krit_wellen, bonus_wellen)
 			_melde(tr("Zielrechner geborgen. Mehr Krit-Chance für die nächste Welle."))
 			_wende_turm_boni_an()
 		"frost":
@@ -823,7 +918,9 @@ func _on_drop_eingesammelt(art: String, wert: int, _position: Vector2) -> void:
 			_verlangsame_aktive_zombies(0.54, 2.4)
 		_:
 			vorrate += wert
-			_melde(tr("Treibgut geborgen. +%d Vorräte.") % wert)
+			# Flotsam only exists on the island map; elsewhere it is a supply crate.
+			var text := "Treibgut geborgen. +%d Vorräte." if _wellenprofil() == "insel" else "Vorratskiste geborgen. +%d Vorräte."
+			_melde(tr(text) % wert)
 	_anzeige_aktualisieren()
 
 

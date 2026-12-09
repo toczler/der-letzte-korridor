@@ -1,5 +1,7 @@
 extends Node
 
+const STRASSEN_KURVE := preload("res://skripte/strassen_kurve.gd")
+
 const WEGPUNKTE := [
 	Vector2(-332, 446),
 	Vector2(-266, 446),
@@ -186,6 +188,7 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(-186, 158), Vector2(-302, 92), Vector2(-360, 12)
 	])
 	insel_a.color = Color(0.78, 0.74, 0.56, 1.0)
+	insel_a.polygon = STRASSEN_KURVE.rund(insel_a.polygon)
 	details.add_child(insel_a)
 
 	var insel_b := Polygon2D.new()
@@ -196,6 +199,7 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(-240, 96), Vector2(-254, -24)
 	])
 	insel_b.color = Color(0.72, 0.79, 0.58, 1.0)
+	insel_b.polygon = STRASSEN_KURVE.rund(insel_b.polygon)
 	details.add_child(insel_b)
 
 	var gruen_a := Polygon2D.new()
@@ -205,6 +209,7 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(162, 56), Vector2(112, 122), Vector2(6, 144), Vector2(-112, 122), Vector2(-220, 74), Vector2(-280, 8)
 	])
 	gruen_a.color = Color(0.52, 0.68, 0.40, 0.90)
+	gruen_a.polygon = STRASSEN_KURVE.rund(gruen_a.polygon)
 	details.add_child(gruen_a)
 
 	var gruen_b := Polygon2D.new()
@@ -215,6 +220,7 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(-182, 0)
 	])
 	gruen_b.color = Color(0.44, 0.62, 0.36, 0.92)
+	gruen_b.polygon = STRASSEN_KURVE.rund(gruen_b.polygon)
 	details.add_child(gruen_b)
 
 	var sandbank := Polygon2D.new()
@@ -224,6 +230,7 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(120, 60), Vector2(42, 80), Vector2(-48, 72), Vector2(-122, 34), Vector2(-146, -12)
 	])
 	sandbank.color = Color(0.84, 0.80, 0.60, 0.88)
+	sandbank.polygon = STRASSEN_KURVE.rund(sandbank.polygon)
 	details.add_child(sandbank)
 
 	var wasser_schaum := Line2D.new()
@@ -233,6 +240,10 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(-152, 404), Vector2(-40, 376), Vector2(88, 388), Vector2(210, 444), Vector2(296, 526),
 		Vector2(360, 598), Vector2(442, 630)
 	])
+	wasser_schaum.points = STRASSEN_KURVE.glaetten(wasser_schaum.points)["punkte"]
+	wasser_schaum.joint_mode = Line2D.LINE_JOINT_ROUND
+	wasser_schaum.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	wasser_schaum.end_cap_mode = Line2D.LINE_CAP_ROUND
 	details.add_child(wasser_schaum)
 
 	var wasser_schaum_b := Line2D.new()
@@ -242,4 +253,8 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 		Vector2(462, 302), Vector2(584, 266), Vector2(706, 272), Vector2(814, 330), Vector2(892, 432),
 		Vector2(906, 548), Vector2(870, 644)
 	])
+	wasser_schaum_b.points = STRASSEN_KURVE.glaetten(wasser_schaum_b.points)["punkte"]
+	wasser_schaum_b.joint_mode = Line2D.LINE_JOINT_ROUND
+	wasser_schaum_b.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	wasser_schaum_b.end_cap_mode = Line2D.LINE_CAP_ROUND
 	details.add_child(wasser_schaum_b)

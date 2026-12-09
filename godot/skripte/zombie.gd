@@ -9,6 +9,12 @@ signal zombie_beseitigt(basis_getroffen: bool, belohnung: int, daten: Dictionary
 
 var wegpunkte: Array[Vector2] = []
 var aktueller_wegpunkt: int = 0
+# Position of each route point in the original waypoints (set for smoothed ground routes).
+var wegpunkt_stufen := PackedFloat32Array()
+const EINHEIT_OPTIK := preload("res://skripte/einheit_optik.gd")
+var _optik_unten: Node2D = null
+var _optik_oben: Node2D = null
+var _blickwinkel := 0.0
 var _treffer_abklingzeit: float = 0.0
 var _stillstand_zeit: float = 0.0
 var _letzte_position: Vector2 = Vector2.ZERO
@@ -112,6 +118,7 @@ func _physics_process(delta: float) -> void:
 	var richtung := global_position.direction_to(ziel_punkt)
 	velocity = richtung * geschwindigkeit * _verlangsamung_faktor
 	move_and_slide()
+	_optik_drehen(delta)
 	var bewegung: float = global_position.distance_to(_letzte_position)
 	var erwartete_bewegung: float = velocity.length() * delta
 	var stillstand_grenze: float = maxf(0.04, erwartete_bewegung * 0.12)
@@ -195,31 +202,32 @@ func tempoboost(faktor: float, dauer: float) -> void:
 func _typ_darstellung_aktualisieren() -> void:
 	_effektfarben_aktualisieren()
 	var ist_flieger := typ_name == "Drohne" or typ_name == "Stördrohne" or typ_name == "Bomberdrohne"
-	_stelle_flugmarkierung_ein(ist_flieger)
-	if typ_name == "Sprinter":
-		$Koerper.polygon = PackedVector2Array([Vector2(0, -15), Vector2(15, 0), Vector2(0, 15), Vector2(-15, 0)])
-		$Kern.polygon = PackedVector2Array([Vector2(0, -7), Vector2(7, 0), Vector2(0, 7), Vector2(-7, 0)])
-	elif typ_name == "Brandläufer":
-		$Koerper.polygon = PackedVector2Array([Vector2(0, -20), Vector2(12, -10), Vector2(18, 4), Vector2(8, 18), Vector2(-8, 18), Vector2(-18, 4), Vector2(-12, -10)])
-		$Kern.polygon = PackedVector2Array([Vector2(0, -11), Vector2(7, -5), Vector2(9, 3), Vector2(4, 10), Vector2(-4, 10), Vector2(-9, 3), Vector2(-7, -5)])
-	elif typ_name == "Drohne":
-		$Koerper.polygon = PackedVector2Array([Vector2(0, -16), Vector2(16, 0), Vector2(0, 16), Vector2(-16, 0)])
-		$Kern.polygon = PackedVector2Array([Vector2(0, -7), Vector2(7, 0), Vector2(0, 7), Vector2(-7, 0)])
-	elif typ_name == "Stördrohne":
-		$Koerper.polygon = PackedVector2Array([Vector2(0, -18), Vector2(10, -10), Vector2(18, 0), Vector2(10, 10), Vector2(0, 18), Vector2(-10, 10), Vector2(-18, 0), Vector2(-10, -10)])
-		$Kern.polygon = PackedVector2Array([Vector2(0, -9), Vector2(6, -6), Vector2(9, 0), Vector2(6, 6), Vector2(0, 9), Vector2(-6, 6), Vector2(-9, 0), Vector2(-6, -6)])
-	elif typ_name == "Bomberdrohne":
-		$Koerper.polygon = PackedVector2Array([Vector2(-18, -12), Vector2(18, -12), Vector2(24, 0), Vector2(18, 12), Vector2(-18, 12), Vector2(-24, 0)])
-		$Kern.polygon = PackedVector2Array([Vector2(-8, -6), Vector2(8, -6), Vector2(10, 0), Vector2(8, 6), Vector2(-8, 6), Vector2(-10, 0)])
-	elif typ_name == "Panzer":
-		$Koerper.polygon = PackedVector2Array([Vector2(-18, -16), Vector2(18, -16), Vector2(20, 0), Vector2(18, 16), Vector2(-18, 16), Vector2(-20, 0)])
-		$Kern.polygon = PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(10, 0), Vector2(8, 8), Vector2(-8, 8), Vector2(-10, 0)])
-	elif typ_name == "Koloss":
-		$Koerper.polygon = PackedVector2Array([Vector2(0, -22), Vector2(16, -16), Vector2(22, 0), Vector2(16, 16), Vector2(0, 22), Vector2(-16, 16), Vector2(-22, 0), Vector2(-16, -16)])
-		$Kern.polygon = PackedVector2Array([Vector2(0, -10), Vector2(8, -8), Vector2(10, 0), Vector2(8, 8), Vector2(0, 10), Vector2(-8, 8), Vector2(-10, 0), Vector2(-8, -8)])
-	else:
-		$Koerper.polygon = PackedVector2Array([Vector2(0, -18), Vector2(13, -13), Vector2(18, 0), Vector2(13, 13), Vector2(0, 18), Vector2(-13, 13), Vector2(-18, 0), Vector2(-13, -13)])
-		$Kern.polygon = PackedVector2Array([Vector2(0, -9), Vector2(6, -6), Vector2(9, 0), Vector2(6, 6), Vector2(0, 9), Vector2(-6, 6), Vector2(-9, 0), Vector2(-6, -6)])
+	# 2026-12-09: new look. Flyers no longer get the white marker ring; shadow, rotors and lights
+	# (einheit_optik.gd) show that they fly. Ground enemies: shoulders (Koerper) and head (Kern).
+	_stelle_flugmarkierung_ein(false)
+	match typ_name:
+		"Drohne":
+			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(9, 9), 16)
+			$Kern.polygon = _ellipse(Vector2(0, -1), Vector2(4, 4), 12)
+		"Stördrohne":
+			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(10, 10), 8)
+			$Kern.polygon = _ellipse(Vector2(0, -1), Vector2(4.5, 4.5), 12)
+		"Bomberdrohne":
+			$Koerper.polygon = _ellipse(Vector2(0, 3), Vector2(5.5, 19), 20)
+			$Kern.polygon = _ellipse(Vector2(0, -8), Vector2(3, 5), 12)
+		"Sprinter":
+			$Koerper.polygon = _ellipse(Vector2(0, 1), Vector2(11, 7), 18)
+			$Kern.polygon = _ellipse(Vector2(0, -9), Vector2(5.5, 5.5), 14)
+		"Panzer":
+			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(17, 11), 20)
+			$Kern.polygon = _ellipse(Vector2(0, -11), Vector2(7, 7), 14)
+		"Koloss":
+			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(21, 13), 22)
+			$Kern.polygon = _ellipse(Vector2(0, -13), Vector2(8.5, 8.5), 16)
+		_:
+			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(14, 9), 20)
+			$Kern.polygon = _ellipse(Vector2(0, -9), Vector2(6.5, 6.5), 14)
+	_optik_einrichten(ist_flieger)
 	_effektfarben_aktualisieren()
 
 
@@ -366,3 +374,41 @@ func _flugdarstellung_aktualisieren() -> void:
 	var seitlich := richtung.orthogonal() * 8.0
 	var hinten := -richtung * 28.0
 	_flugschweif.points = PackedVector2Array([seitlich, hinten, -seitlich])
+
+
+## Progress along the route in original waypoints, for tower targeting.
+func fortschritt_wert() -> float:
+	if wegpunkt_stufen.is_empty():
+		return float(aktueller_wegpunkt)
+	return wegpunkt_stufen[mini(aktueller_wegpunkt, wegpunkt_stufen.size() - 1)]
+
+
+static func _ellipse(mitte: Vector2, radien: Vector2, ecken: int) -> PackedVector2Array:
+	var punkte := PackedVector2Array()
+	for i in range(ecken):
+		var winkel := TAU * float(i) / float(ecken) - PI / 2.0
+		punkte.append(mitte + Vector2(cos(winkel) * radien.x, sin(winkel) * radien.y))
+	return punkte
+
+
+## Detail layers behind and in front of the body (see einheit_optik.gd).
+func _optik_einrichten(ist_flieger: bool) -> void:
+	if _optik_unten == null:
+		_optik_unten = EINHEIT_OPTIK.new()
+		add_child(_optik_unten)
+		move_child(_optik_unten, $Koerper.get_index())
+		_optik_oben = EINHEIT_OPTIK.new()
+		add_child(_optik_oben)
+		move_child(_optik_oben, $Kern.get_index() + 1)
+	_optik_unten.richte_ein("unten", typ_name, basisfarbe, ist_flieger)
+	_optik_oben.richte_ein("oben", typ_name, basisfarbe, ist_flieger)
+
+
+## Turns body and details towards the direction of travel (forward is up in the drawings).
+func _optik_drehen(delta: float) -> void:
+	if _optik_unten == null or velocity.length_squared() < 1.0:
+		return
+	var ziel := velocity.angle() + PI / 2.0
+	_blickwinkel = lerp_angle(_blickwinkel, ziel, clampf(delta * 8.0, 0.0, 1.0))
+	for teil in [$Koerper, $Kern, _optik_unten, _optik_oben]:
+		teil.rotation = _blickwinkel

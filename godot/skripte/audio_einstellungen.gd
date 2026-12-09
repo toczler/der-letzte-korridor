@@ -117,6 +117,10 @@ static func anwenden_anzeige() -> void:
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_size(aktuelle_aufloesung())
+		# Fix 2026-12-09: centre the window again, otherwise a bigger size runs off the screen.
+		var bildschirm := DisplayServer.window_get_current_screen()
+		var flaeche := DisplayServer.screen_get_usable_rect(bildschirm)
+		DisplayServer.window_set_position(flaeche.position + (flaeche.size - DisplayServer.window_get_size()) / 2)
 
 
 static func fuege_rang_hinzu(welle: int) -> void:

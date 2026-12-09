@@ -6,6 +6,7 @@ const PROJEKTIL_SZENE := preload("res://szenen/projektil.tscn")
 const PROJEKTIL_SKRIPT := preload("res://skripte/projektil.gd")
 const AUDIO_EINSTELLUNGEN := preload("res://skripte/audio_einstellungen.gd")
 const KLANG := preload("res://skripte/klang_bibliothek.gd")
+const TURM_OPTIK := preload("res://skripte/turm_optik.gd")
 # Between two shots it is enough to re-evaluate the target only every 0.1 s.
 # Right before every shot the target is always searched again.
 const ZIELSUCHE_INTERVALL := 0.1
@@ -206,6 +207,7 @@ func richte_ein(neuer_typ_name: String, daten: Dictionary) -> void:
 		krit_schaden_faktor = 1.65
 	$Sockel.color = daten["farbe"]
 	$LaufDrehpunkt/Lauf.color = daten["lauf_farbe"]
+	_optik_einrichten(daten["farbe"], daten["lauf_farbe"])
 	$AuswahlRing.visible = false
 	_schussprofil_anwenden()
 	_level_anzeige_aktualisieren()
@@ -259,7 +261,7 @@ func _naechsten_zombie_finden() -> Node2D:
 
 
 func _ziel_wert(kandidat: Node2D, kandidaten: Array, distanz: float) -> float:
-	var fortschritt := float(kandidat.get("aktueller_wegpunkt"))
+	var fortschritt: float = kandidat.fortschritt_wert() if kandidat.has_method("fortschritt_wert") else float(kandidat.get("aktueller_wegpunkt"))
 	var leben_wert := float(kandidat.get("leben"))
 	var typ_name_ziel := String(kandidat.get("typ_name"))
 	var zielmodus := zielmodus()
@@ -460,15 +462,17 @@ func lese_status() -> Dictionary:
 func setze_ausgewaehlt(aktiv: bool) -> void:
 	_ausgewaehlt = aktiv
 	$AuswahlRing.visible = aktiv
-	$AuswahlRing.scale = Vector2.ONE * (1.0 + 0.08 * float(stufe - 1))
+	# Fix 2026-12-09: the ring grows with the tower (parent scale); scaling it again made it 1.96x at level 6.
 	queue_redraw()
 
 
 func _draw() -> void:
 	if not _ausgewaehlt:
 		return
-	var radius := reichweite
-	radius = _effektive_reichweite()
+	# Fix 2026-12-09: the tower grows with its level (scale), _draw() is in local coordinates.
+	# Without dividing, the circle at level 6 was 40 % bigger than the real range.
+	var massstab := maxf(scale.x, 0.01)
+	var radius := _effektive_reichweite() / massstab
 	var ring_farbe := _reichweiten_farbe
 	var fuellung := Color(ring_farbe.r, ring_farbe.g, ring_farbe.b, 0.04)
 	draw_circle(Vector2.ZERO, radius, fuellung)
@@ -481,7 +485,7 @@ func _draw() -> void:
 			continue
 		var start_winkel := TAU * float(index) / float(segmente)
 		var ende_winkel := TAU * float(index + 1) / float(segmente)
-		draw_arc(Vector2.ZERO, radius, start_winkel, ende_winkel, 3, ring_farbe, 2.2, true)
+		draw_arc(Vector2.ZERO, radius, start_winkel, ende_winkel, 3, ring_farbe, 2.2 / massstab, true)
 
 
 func _reichweitenfarbe_aktualisieren() -> void:
@@ -588,6 +592,30 @@ func _turmform_aktualisieren() -> void:
 		$Kopf.color = Color(0.74, 0.86, 0.98, 1.0)
 	else:
 		$Kopf.visible = false
+
+
+## 2026-12-09: drawn look (sandbags, soldiers, vehicles) instead of the plain octagons.
+## Sockel keeps its colour (projectiles use it), the old polygons are only hidden.
+func _optik_einrichten(farbe: Color, lauf_farbe: Color) -> void:
+	var sockel: Node2D = get_node_or_null("OptikSockel")
+	if sockel == null:
+		sockel = TURM_OPTIK.new()
+		sockel.name = "OptikSockel"
+		add_child(sockel)
+		move_child(sockel, $Sockel.get_index() + 1)
+	var waffe: Node2D = get_node_or_null("LaufDrehpunkt/OptikWaffe")
+	if waffe == null:
+		waffe = TURM_OPTIK.new()
+		waffe.name = "OptikWaffe"
+		$LaufDrehpunkt.add_child(waffe)
+		$LaufDrehpunkt.move_child(waffe, 0)
+	sockel.richte_ein("sockel", typ_name, farbe, lauf_farbe)
+	waffe.richte_ein("waffe", typ_name, farbe, lauf_farbe)
+	for alt in [$Sockel, $Kern, $Kopf, $LaufDrehpunkt/Lauf]:
+		alt.self_modulate.a = 0.0
+	var muendung: float = TURM_OPTIK.MUENDUNG[TURM_OPTIK.art_von(typ_name)]
+	$LaufDrehpunkt/ProjektilStart.position = Vector2(0, muendung)
+	$LaufDrehpunkt/Muendungsblitz.position = Vector2(0, muendung - 1.0)
 
 
 func _schussprofil_anwenden() -> void:

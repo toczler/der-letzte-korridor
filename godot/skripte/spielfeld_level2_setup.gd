@@ -173,50 +173,65 @@ func _baue_umweltdetails(spielfeld: Node) -> void:
 	for kind in details.get_children():
 		kind.queue_free()
 
-	var sandbank := Polygon2D.new()
-	sandbank.position = Vector2(248, 250)
-	sandbank.polygon = PackedVector2Array([
-		Vector2(-58, -18), Vector2(24, -34), Vector2(72, -8), Vector2(62, 24), Vector2(-18, 34), Vector2(-70, 10)
-	])
-	sandbank.color = Color(0.52, 0.42, 0.26, 0.20)
-	details.add_child(sandbank)
-
-	var platte_a := Polygon2D.new()
-	platte_a.position = Vector2(598, 210)
-	platte_a.polygon = PackedVector2Array([
-		Vector2(-42, -22), Vector2(42, -22), Vector2(42, 22), Vector2(-42, 22)
-	])
-	platte_a.color = Color(0.50, 0.48, 0.44, 0.28)
-	details.add_child(platte_a)
-
-	var platte_b := Polygon2D.new()
-	platte_b.position = Vector2(1048, 388)
-	platte_b.polygon = PackedVector2Array([
-		Vector2(-36, -18), Vector2(36, -18), Vector2(36, 18), Vector2(-36, 18)
-	])
-	platte_b.color = Color(0.44, 0.42, 0.38, 0.30)
-	details.add_child(platte_b)
-
-	var kiste_a := Polygon2D.new()
-	kiste_a.position = Vector2(780, 616)
-	kiste_a.polygon = PackedVector2Array([
-		Vector2(-18, -18), Vector2(18, -18), Vector2(18, 18), Vector2(-18, 18)
-	])
-	kiste_a.color = Color(0.36, 0.25, 0.16, 0.70)
-	details.add_child(kiste_a)
-
-	var kiste_b := Polygon2D.new()
-	kiste_b.position = Vector2(818, 618)
-	kiste_b.polygon = PackedVector2Array([
-		Vector2(-14, -14), Vector2(14, -14), Vector2(14, 14), Vector2(-14, 14)
-	])
-	kiste_b.color = Color(0.42, 0.30, 0.18, 0.72)
-	details.add_child(kiste_b)
-
-	var barrikade := Line2D.new()
-	barrikade.width = 14.0
-	barrikade.default_color = Color(0.38, 0.30, 0.20, 0.62)
-	barrikade.points = PackedVector2Array([
+	# 2026-12-09: grey sand patch and two concrete slabs removed (they read as unexplained shadows).
+	# 2026-12-09: crates with planks and a wooden fence instead of flat brown shapes.
+	details.add_child(_kiste(Vector2(780, 616), 18.0, 0.12))
+	details.add_child(_kiste(Vector2(818, 620), 14.0, -0.2))
+	details.add_child(_zaun(PackedVector2Array([
 		Vector2(920, 158), Vector2(958, 186), Vector2(998, 170), Vector2(1036, 196)
+	])))
+
+
+static func _kiste(ort: Vector2, halb: float, drehung: float) -> Node2D:
+	var kiste := Node2D.new()
+	kiste.position = ort
+	kiste.rotation = drehung
+	var schatten := Polygon2D.new()
+	schatten.polygon = _quadrat(halb, Vector2(3, 4))
+	schatten.color = Color(0.1, 0.12, 0.06, 0.16)
+	kiste.add_child(schatten)
+	var holz := Polygon2D.new()
+	holz.polygon = _quadrat(halb, Vector2.ZERO)
+	holz.color = Color(0.62, 0.46, 0.28)
+	kiste.add_child(holz)
+	var rand := Line2D.new()
+	rand.points = _quadrat(halb - 1.5, Vector2.ZERO)
+	rand.closed = true
+	rand.width = 3.0
+	rand.default_color = Color(0.40, 0.28, 0.16)
+	kiste.add_child(rand)
+	for diagonale in [[Vector2(-halb, -halb), Vector2(halb, halb)], [Vector2(-halb, 0), Vector2(halb, 0)]]:
+		var brett := Line2D.new()
+		brett.points = PackedVector2Array(diagonale)
+		brett.width = 2.5
+		brett.default_color = Color(0.46, 0.32, 0.18)
+		kiste.add_child(brett)
+	return kiste
+
+
+static func _zaun(punkte: PackedVector2Array) -> Node2D:
+	var zaun := Node2D.new()
+	for versatz in [Vector2(2, 4), Vector2.ZERO]:
+		var balken := Line2D.new()
+		balken.points = punkte
+		balken.position = versatz
+		balken.width = 6.0
+		balken.joint_mode = Line2D.LINE_JOINT_ROUND
+		balken.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		balken.end_cap_mode = Line2D.LINE_CAP_ROUND
+		balken.default_color = Color(0.1, 0.12, 0.06, 0.16) if versatz != Vector2.ZERO else Color(0.56, 0.41, 0.25)
+		zaun.add_child(balken)
+	for punkt in punkte:
+		var pfosten := Polygon2D.new()
+		pfosten.polygon = _quadrat(4.5, Vector2.ZERO)
+		pfosten.position = punkt
+		pfosten.color = Color(0.36, 0.25, 0.14)
+		zaun.add_child(pfosten)
+	return zaun
+
+
+static func _quadrat(halb: float, versatz: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(-halb, -halb) + versatz, Vector2(halb, -halb) + versatz,
+		Vector2(halb, halb) + versatz, Vector2(-halb, halb) + versatz
 	])
-	details.add_child(barrikade)

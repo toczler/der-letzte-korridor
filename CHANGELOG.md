@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.3.0 – 2026-12-09
+
+- Smooth roads: road and zombie route are curves through the same points instead of straight pieces with corners
+  (tower targeting still measures progress in the original waypoints, so the balance stays the same).
+  The islands, sandbank and surf on map 4 have round outlines.
+- New look for the background: a meadow with grass streaks, tufts, small flowers and stones (cloud shadows drift
+  over it on the air defence map), a shaded sea, no more grid lines; the grey blocks on the loop map are gone,
+  its crates and barricade are now wooden crates and a fence.
+- New look for the road: a dirt track with wheel ruts, a lighter middle strip, pebbles and frayed edges
+  (map colours kept); the pale grey halo is now a faint grass fringe.
+- New look for the end station: a concrete bunker in a sandbag ring that opens towards the road, with a door,
+  firing slits, turning radar, blinking antenna and a waving flag; cracks and smoke show damage.
+- New look for the build spots: a cleared earth pad with stakes, a dashed outline and a plus; it pulses under
+  the mouse.
+- New look for the enemies: walkers swing their arms, the panzer has armour plates, the colossus spikes and the
+  burner flames; drones have spinning rotors, position lights and a shadow on the ground, the bomber is a plane
+  with propellers. All enemies face their direction of travel.
+- New look for the towers: sandbag pits with soldiers (machine gun, prone sniper, mortar, flamethrower),
+  tracked vehicles with twin cannons or missile containers and a turning radar, and a hovering defence drone
+  on a landing pad. Shots start at the muzzle; the level badge moved to the lower corner.
+- Fixed: the range circle of a selected tower grew with the tower level (level 3: 16 %, level 6: 40 % too big).
+- Fixed: the selection ring was scaled twice and was almost twice as big at level 6.
+- Fixed: range and crit drops picked up during a wave lasted one wave too short ("for the next wave" ended
+  with the current one).
+- Fixed: waves ending through the fallback check did not count down the drop bonuses.
+- Fixed: "wave repelled" was not translated; supply drops are only called flotsam on the island map.
+- The window is centred again when switching from fullscreen to a window size.
+
 ## 0.2.0 – 2026-12-09
 
 - English interface: language selection (Deutsch/English) under Settings in the main menu; the first start
