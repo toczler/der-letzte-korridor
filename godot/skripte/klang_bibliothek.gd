@@ -20,20 +20,57 @@ static func schuss(typ_name: String, klangprofil: String) -> AudioStreamWAV:
 
 static func treffer() -> AudioStreamWAV:
 	if not _cache.has("treffer"):
-		_cache["treffer"] = _knall(0.09, 0.5, 0.55, 70.0, 260.0, 140.0, 0.35, 45.0, 0.0, 97)
+		_cache["treffer"] = _erstelle_effekt("treffer")
 	return _cache["treffer"]
 
 
 static func explosion() -> AudioStreamWAV:
 	if not _cache.has("explosion"):
-		_cache["explosion"] = _knall(0.55, 0.6, 0.12, 9.0, 90.0, 34.0, 0.68, 7.0, 0.0, 41)
+		_cache["explosion"] = _erstelle_effekt("explosion")
 	return _cache["explosion"]
 
 
 static func zombie_tod() -> AudioStreamWAV:
 	if not _cache.has("zombie_tod"):
-		_cache["zombie_tod"] = _knall(0.28, 0.35, 0.2, 14.0, 190.0, 80.0, 0.55, 11.0, 0.0, 211)
+		_cache["zombie_tod"] = _erstelle_effekt("zombie_tod")
 	return _cache["zombie_tod"]
+
+
+static func _erstelle_effekt(name: String) -> AudioStreamWAV:
+	match name:
+		"treffer":
+			return _knall(0.09, 0.5, 0.55, 70.0, 260.0, 140.0, 0.35, 45.0, 0.0, 97)
+		"explosion":
+			return _knall(0.55, 0.6, 0.12, 9.0, 90.0, 34.0, 0.68, 7.0, 0.0, 41)
+		_:
+			return _knall(0.28, 0.35, 0.2, 14.0, 190.0, 80.0, 0.55, 11.0, 0.0, 211)
+
+
+## 2026-12-09: every sound used to be built on first use, i.e. in the middle of a wave
+## (10-190 ms each on a laptop CPU: the first explosion or a newly built tower type stuttered).
+## erzeuge_effekte() builds all of a map's effects without touching the cache, so it can run
+## on a worker thread; merke_effekte() stores them on the main thread.
+const SCHUSS_TYPEN := ["MG-Nest", "Scharfschuetze", "Granatwerfer", "Flammenwerfer",
+	"Flakpanzer", "Raketenwerfer", "Abwehrdrohne"]
+
+
+static func effekte_bereit(klangprofil: String) -> bool:
+	return _cache.has("explosion") and _cache.has("schuss|%s|%s" % [SCHUSS_TYPEN[-1], klangprofil])
+
+
+static func erzeuge_effekte(klangprofil: String) -> Dictionary:
+	var fertig := {}
+	for name in ["treffer", "zombie_tod", "explosion"]:
+		fertig[name] = _erstelle_effekt(name)
+	for typ: String in SCHUSS_TYPEN:
+		fertig["schuss|%s|%s" % [typ, klangprofil]] = _erstelle_schuss_stream(typ, klangprofil)
+	return fertig
+
+
+static func merke_effekte(fertig: Dictionary) -> void:
+	for schluessel in fertig:
+		if not _cache.has(schluessel):
+			_cache[schluessel] = fertig[schluessel]
 
 
 static func musik_bereit(musikprofil: String) -> bool:

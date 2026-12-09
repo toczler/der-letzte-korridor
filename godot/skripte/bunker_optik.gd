@@ -9,6 +9,8 @@ var eingang := PI / 2.0
 
 var _zeit := 0.0
 var _bis_neu := 0.0
+var _bewegt: Node2D
+var _letzter_zustand := ""
 var _basis: Node2D
 
 
@@ -17,15 +19,31 @@ func _ready() -> void:
 	for pfad in ["Fahne", "Gebaeude/Wand", "Gebaeude/Dach", "Gebaeude/Tor", "Gebaeude/FensterLinks",
 			"Gebaeude/FensterRechts", "Gebaeude/SchadenA", "Gebaeude/SchadenB"]:
 		(_basis.get_node(pfad) as CanvasItem).self_modulate.a = 0.0
+	_bewegt = Node2D.new()
+	_bewegt.name = "Bewegt"
+	add_child(_bewegt)
+	_bewegt.draw.connect(_zeichne_bewegtes)
 
 
-## Flag, radar and lights move slowly: 30 redraws a second are enough (see einheit_optik.gd).
+## 2026-12-09: the whole bunker was redrawn for a waving flag (3.6 ms per redraw on a laptop CPU).
+## Now the still parts are drawn only when the damage look changes, and flag, radar, light and
+## smoke on a small layer on top, 30 times a second.
 func _process(delta: float) -> void:
 	_zeit += delta
+	var zustand := _zustand()
+	if zustand != _letzter_zustand:
+		_letzter_zustand = zustand
+		queue_redraw()
 	_bis_neu -= delta
 	if _bis_neu <= 0.0:
 		_bis_neu = 1.0 / 30.0
-		queue_redraw()
+		_bewegt.queue_redraw()
+
+
+func _zustand() -> String:
+	# The road side (eingang) is set by the battlefield after _ready.
+	return "%s|%s|%s|%s|%s|%s|%s" % [eingang, _farbe("Gebaeude/Wand"), _farbe("Gebaeude/Dach"), _farbe("Gebaeude/Tor"),
+		_farbe("Fahne"), _basis.get_node("Gebaeude/SchadenA").visible, _basis.get_node("Gebaeude/SchadenB").visible]
 
 
 func _farbe(pfad: String) -> Color:
@@ -37,7 +55,6 @@ func _draw() -> void:
 	var dach := _farbe("Gebaeude/Dach")
 	var tor := _farbe("Gebaeude/Tor")
 	var fenster := _farbe("Gebaeude/FensterLinks")
-	var fahne := _farbe("Fahne")
 	var schaden_a: bool = _basis.get_node("Gebaeude/SchadenA").visible
 	var schaden_b: bool = _basis.get_node("Gebaeude/SchadenB").visible
 
@@ -93,19 +110,31 @@ func _draw() -> void:
 	draw_rect(Rect2(-24, 6, 9, 9), dach.darkened(0.35), true)
 	for k in range(3):
 		draw_line(Vector2(-23, 8 + k * 3), Vector2(-16, 8 + k * 3), dach.lightened(0.2), 1.0)
-	var radar_mitte := Vector2(14, 16)
-	var radar := Vector2.RIGHT.rotated(_zeit * 1.6) * 8.0
-	draw_circle(radar_mitte, 2.4, Color(0.2, 0.2, 0.2))
-	draw_line(radar_mitte - radar, radar_mitte + radar, Color(0.86, 0.88, 0.84), 2.6)
+	draw_circle(Vector2(14, 16), 2.4, Color(0.2, 0.2, 0.2))
 	var mast := Vector2(-18, -16)
 	draw_circle(mast, 2.4, Color(0.25, 0.25, 0.25))
 	draw_line(mast, mast + Vector2(-6, -18), Color(0.3, 0.3, 0.3), 1.4)
+	var stange := Vector2(22, -26)
+	draw_line(stange, stange + Vector2(0, -26), Color(0.3, 0.3, 0.28), 1.6)
+
+	# Damage: cracks (smoke is on the moving layer).
+	if schaden_a:
+		draw_polyline(PackedVector2Array([Vector2(-30, -6), Vector2(-20, -2), Vector2(-16, 8), Vector2(-6, 12)]), Color(0.12, 0.1, 0.08), 1.6, true)
+		draw_circle(Vector2(-22, -2), 5.0, Color(0.18, 0.15, 0.12, 0.8))
+	if schaden_b:
+		draw_polyline(PackedVector2Array([Vector2(24, -4), Vector2(18, 6), Vector2(26, 14), Vector2(20, 24)]), Color(0.12, 0.1, 0.08), 1.6, true)
+
+
+## Turning radar, blinking light, waving flag and smoke, drawn on the child layer.
+func _zeichne_bewegtes() -> void:
+	var radar_mitte := Vector2(14, 16)
+	var radar := Vector2.RIGHT.rotated(_zeit * 1.6) * 8.0
+	_bewegt.draw_line(radar_mitte - radar, radar_mitte + radar, Color(0.86, 0.88, 0.84), 2.6)
 	var licht := 1.0 if fmod(_zeit, 1.4) < 0.25 else 0.25
-	draw_circle(mast + Vector2(-6, -18), 2.2, Color(1.0, 0.3, 0.25, licht))
+	_bewegt.draw_circle(Vector2(-24, -34), 2.2, Color(1.0, 0.3, 0.25, licht))
 
 	# Flag on its pole, waving.
 	var stange := Vector2(22, -26)
-	draw_line(stange, stange + Vector2(0, -26), Color(0.3, 0.3, 0.28), 1.6)
 	var tuch := PackedVector2Array()
 	var unten := PackedVector2Array()
 	for k in range(7):
@@ -115,17 +144,12 @@ func _draw() -> void:
 		unten.append(stange + Vector2(t * 22.0, -14.0 + welle))
 	unten.reverse()
 	tuch.append_array(unten)
-	draw_colored_polygon(tuch, Color(fahne, 1.0))
+	_bewegt.draw_colored_polygon(tuch, Color(_farbe("Fahne"), 1.0))
 
-	# Damage: cracks, then smoke.
-	if schaden_a:
-		draw_polyline(PackedVector2Array([Vector2(-30, -6), Vector2(-20, -2), Vector2(-16, 8), Vector2(-6, 12)]), Color(0.12, 0.1, 0.08), 1.6, true)
-		draw_circle(Vector2(-22, -2), 5.0, Color(0.18, 0.15, 0.12, 0.8))
-	if schaden_b:
-		draw_polyline(PackedVector2Array([Vector2(24, -4), Vector2(18, 6), Vector2(26, 14), Vector2(20, 24)]), Color(0.12, 0.1, 0.08), 1.6, true)
+	if _basis.get_node("Gebaeude/SchadenB").visible:
 		for k in range(4):
 			var t := fmod(_zeit * 0.35 + k * 0.25, 1.0)
-			draw_circle(Vector2(20, 10) + Vector2(10.0 * t, -34.0 * t), 4.0 + 9.0 * t, Color(0.3, 0.3, 0.3, 0.45 * (1.0 - t)))
+			_bewegt.draw_circle(Vector2(20, 10) + Vector2(10.0 * t, -34.0 * t), 4.0 + 9.0 * t, Color(0.3, 0.3, 0.3, 0.45 * (1.0 - t)))
 
 
 func _sechseck(radius: float) -> PackedVector2Array:

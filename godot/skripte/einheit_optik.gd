@@ -25,7 +25,20 @@ func richte_ein(neue_ebene: String, neuer_typ: String, farbe: Color, ist_fliegen
 	fliegend = ist_fliegend
 	_phase = randf() * TAU
 	_bis_neu = randf() * ANIMATIONS_TAKT
+	set_process(_ist_animiert())
 	queue_redraw()
+
+
+## The top layer of walkers (eyes, armour, spikes) never moves: drawn once.
+func _ist_animiert() -> bool:
+	if ebene == "unten":
+		return true
+	return fliegend or typ in ["Drohne", "Stördrohne", "Bomberdrohne", "Brandläufer"]
+
+
+func _ready() -> void:
+	# Processing is switched on at ready if _process exists, whatever richte_ein() said.
+	set_process(_ist_animiert())
 
 
 func _process(delta: float) -> void:

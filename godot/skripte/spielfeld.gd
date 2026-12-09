@@ -1204,21 +1204,28 @@ func _hole_verfuegbare_turmtypen() -> Array[String]:
 ## 2026-12-09: the 32 s music loop takes a few seconds to synthesize, so it is built on a worker
 ## thread and starts when ready instead of freezing the start of the map.
 func _musik_laden(profil: String) -> void:
-	if KLANG.musik_bereit(profil):
+	# Effect sounds first (they are needed within seconds), then the music, in one worker task.
+	var klangprofil := String(get_meta("waffenklangprofil", "standard"))
+	var effekte_fehlen := not KLANG.effekte_bereit(klangprofil)
+	if KLANG.musik_bereit(profil) and not effekte_fehlen:
 		_musik_starten(profil)
 		return
 	if _musik_in_arbeit == profil:
 		return
 	_musik_in_arbeit = profil
+	var musik_fehlt := not KLANG.musik_bereit(profil)
 	_musik_aufgabe = WorkerThreadPool.add_task(func() -> void:
-		var stream := KLANG.erzeuge_musik(profil)
+		if effekte_fehlen:
+			KLANG.merke_effekte.call_deferred(KLANG.erzeuge_effekte(klangprofil))
+		var stream: AudioStreamWAV = KLANG.erzeuge_musik(profil) if musik_fehlt else null
 		_musik_fertig.call_deferred(profil, stream)
 	)
 
 
 func _musik_fertig(profil: String, stream: AudioStreamWAV) -> void:
 	_musik_aufgabe_abschliessen()
-	KLANG.merke_musik(profil, stream)
+	if stream != null:
+		KLANG.merke_musik(profil, stream)
 	_musik_in_arbeit = ""
 	_musik_starten(profil)
 
