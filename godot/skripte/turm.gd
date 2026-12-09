@@ -267,13 +267,18 @@ func _ziel_wert(kandidat: Node2D, kandidaten: Array, distanz: float) -> float:
 	var zielmodus := zielmodus()
 	var cluster_wert := _cluster_wert(kandidat, kandidaten)
 	if zielmodus == "N\u00e4chster":
-		return fortschritt * 40.0 + (_effektive_reichweite() - distanz) * 0.35
+		# Fix 2026-12-09: "Nearest" really meant "furthest along the road" (40 points per waypoint
+		# against 0.35 per pixel), the same as Automatic. Now distance decides, progress only breaks ties.
+		return -distanz + fortschritt * 0.01
 	if zielmodus == "St\u00e4rkster":
 		return leben_wert * 2.2 + _typ_gewicht(typ_name_ziel) * 80.0 - distanz * 0.03
 	if zielmodus == "Gruppe":
 		return cluster_wert * 1.25 + fortschritt * 10.0 - distanz * 0.018
 	if zielmodus == "Sprinter":
-		return _sprinter_bonus(typ_name_ziel) * 2.0 + fortschritt * 26.0 + (_effektive_reichweite() - distanz) * 0.2
+		# Fix 2026-12-09: the sprinter bonus (80) was smaller than the progress gap of a few waypoints,
+		# so sprinters further back were ignored. Sprinters first, then the usual order.
+		var vorrang := 10000.0 if typ_name_ziel == "Sprinter" else 0.0
+		return vorrang + fortschritt * 26.0 + (_effektive_reichweite() - distanz) * 0.2
 	if typ_name.contains("Scharf"):
 		return leben_wert * 1.6 + _typ_gewicht(typ_name_ziel) * 120.0 + fortschritt * 18.0 - distanz * 0.04
 	if typ_name.contains("Granat"):

@@ -83,6 +83,7 @@ var _laedt: bool = true
 
 func _ready() -> void:
 	SPRACHE.einrichten()
+	_hintergrund_einrichten()
 	_daten = AUDIO_EINSTELLUNGEN.lade()
 	_sprache_zeile_anlegen()
 	AUDIO_EINSTELLUNGEN.anwenden_anzeige()
@@ -225,3 +226,55 @@ func _bei_einstellung(wert, schluessel: String) -> void:
 		AUDIO_EINSTELLUNGEN.anwenden_anzeige()
 	_einstellungen_anzeigen()
 	_status_text.text = tr("Einstellungen gespeichert.")
+
+
+## 2026-12-09: the game's meadow and dirt road, darkened like dusk, behind the menu
+## (instead of the angular road, grid stripes and grey shapes).
+func _hintergrund_einrichten() -> void:
+	var flaeche: ColorRect = $Flaeche
+	var boden := ShaderMaterial.new()
+	boden.shader = preload("res://shader/gelaende.gdshader")
+	boden.set_shader_parameter("helligkeit", 0.24)
+	boden.set_shader_parameter("flecken_farbe", Color(0.42, 0.56, 0.34))
+	flaeche.color = Color(0.62, 0.70, 0.55)
+	flaeche.material = boden
+	for alt in ["FeldlinieVertikal", "FeldlinieHorizontal", "ZonenFormA", "ZonenFormB", "KorridorMitte"]:
+		get_node(alt).visible = false
+	var bild := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	bild.fill(Color.WHITE)
+	var weiss := ImageTexture.create_from_image(bild)
+	var farben := {
+		"KorridorSchatten": [Color(0.04, 0.06, 0.03, 0.35), 0.0],
+		"Korridor": [Color(0.17, 0.13, 0.09, 1.0), 1.0],
+	}
+	for name: String in farben:
+		var linie: Line2D = get_node(name)
+		linie.points = preload("res://skripte/strassen_kurve.gd").glaetten(linie.points)["punkte"]
+		linie.joint_mode = Line2D.LINE_JOINT_ROUND
+		linie.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		linie.end_cap_mode = Line2D.LINE_CAP_ROUND
+		linie.default_color = farben[name][0]
+		linie.texture = weiss
+		linie.texture_mode = Line2D.LINE_TEXTURE_TILE
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://shader/strasse.gdshader")
+		material.set_shader_parameter("spuren", farben[name][1])
+		material.set_shader_parameter("breite", linie.width)
+		linie.material = material
+	# Soft vignette so the panels stand out.
+	var vignette := ColorRect.new()
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var schatten := Shader.new()
+	schatten.code = """shader_type canvas_item;
+void fragment() {
+	vec2 mitte = UV - vec2(0.5);
+	float rand = smoothstep(0.35, 0.85, length(mitte * vec2(1.2, 1.0)));
+	COLOR = vec4(0.0, 0.0, 0.0, rand * 0.55);
+}
+"""
+	var vignetten_material := ShaderMaterial.new()
+	vignetten_material.shader = schatten
+	vignette.material = vignetten_material
+	add_child(vignette)
+	move_child(vignette, $Inhalt.get_index())

@@ -8,6 +8,8 @@ uniform int art = 0;
 uniform vec4 flecken_farbe : source_color = vec4(0.55, 0.64, 0.46, 1.0);
 uniform float flecken_staerke = 0.4;
 uniform float koernung = 0.012;
+// Below 1 darkens the result (main menu: dusk).
+uniform float helligkeit = 1.0;
 
 varying vec2 welt;
 
@@ -104,5 +106,5 @@ void fragment() {
 		farbe = wiese(farbe, p, welt);
 	}
 	farbe += (hash(floor(welt / 3.0)) - 0.5) * koernung;
-	COLOR = vec4(farbe, COLOR.a);
+	COLOR = vec4(farbe * helligkeit, COLOR.a);
 }

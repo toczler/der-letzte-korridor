@@ -20,6 +20,11 @@
 - New look for the towers: sandbag pits with soldiers (machine gun, prone sniper, mortar, flamethrower),
   tracked vehicles with twin cannons or missile containers and a turning radar, and a hovering defence drone
   on a landing pad. Shots start at the muzzle; the level badge moved to the lower corner.
+- Interface: the main menu shows the meadow and dirt road at dusk instead of angular shapes; the build buttons
+  show a small drawing of each tower; panels are a little more opaque and have a soft shadow.
+- Fixed: the target mode "Nearest" shot the enemy furthest along the road (the same as Automatic); it now
+  shoots the closest enemy. "Sprinter" ignored sprinters that were a few steps behind other enemies; sprinters
+  now always come first. New check: `godot --headless --path godot -s res://werkzeuge/zielmodus_test.gd`.
 - Fixed: the range circle of a selected tower grew with the tower level (level 3: 16 %, level 6: 40 % too big).
 - Fixed: the selection ring was scaled twice and was almost twice as big at level 6.
 - Fixed: range and crit drops picked up during a wave lasted one wave too short ("for the next wave" ended

@@ -25,6 +25,7 @@ signal auto_wellen_geaendert(aktiv: bool)
 signal auto_drops_geaendert(aktiv: bool)
 signal runde_setzen_angefordert(runde: int)
 
+const TURM_OPTIK := preload("res://skripte/turm_optik.gd")
 const GEDIMMT := "#a4b09e"
 const BALKEN_FARBEN := [Color(0.80, 0.30, 0.26), Color(0.90, 0.66, 0.26), Color(0.47, 0.68, 0.38)]
 
@@ -199,8 +200,9 @@ func setze_turmtypen(eintraege: Array) -> void:
 		knopf.button_group = _turm_gruppe
 		knopf.focus_mode = Control.FOCUS_NONE
 		knopf.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		knopf.custom_minimum_size = Vector2(0, 34)
+		knopf.custom_minimum_size = Vector2(0, 40)
 		knopf.text = "%d   %s" % [index + 1, tr(typ)]
+		_turmsymbol_anfuegen(knopf, typ, eintrag)
 		knopf.tooltip_text = tr("%s (Taste %d)\n%s") % [tr(typ), index + 1, tr(String(eintrag["beschreibung"]))]
 		var kosten := Label.new()
 		kosten.theme_type_variation = &"KennungLabel"
@@ -215,6 +217,29 @@ func setze_turmtypen(eintraege: Array) -> void:
 		_turm_knopfleiste.add_child(knopf)
 		_turm_knoepfe[typ] = {"knopf": knopf, "kosten": int(eintrag["kosten"])}
 		_turm_reihenfolge.append(typ)
+
+
+## 2026-12-09: small drawing of the tower (same look as on the map) in front of its name.
+## A transparent placeholder icon keeps the space free; the drawing sits on top of it.
+func _turmsymbol_anfuegen(knopf: Button, typ: String, daten: Dictionary) -> void:
+	var platz := Image.create(30, 30, false, Image.FORMAT_RGBA8)
+	knopf.icon = ImageTexture.create_from_image(platz)
+	knopf.add_theme_constant_override("h_separation", 12)
+	var symbol := Node2D.new()
+	symbol.scale = Vector2.ONE * 0.46
+	var farbe: Color = daten.get("farbe", Color(0.3, 0.36, 0.28))
+	var lauf_farbe: Color = daten.get("lauf_farbe", Color(0.1, 0.1, 0.1))
+	for ebene in ["sockel", "waffe"]:
+		var teil: Node2D = TURM_OPTIK.new()
+		teil.richte_ein(ebene, typ, farbe, lauf_farbe)
+		symbol.add_child(teil)
+	knopf.add_child(symbol)
+	var stil := knopf.get_theme_stylebox("normal")
+	var links := stil.content_margin_left if stil != null and stil.content_margin_left >= 0.0 else 8.0
+	var setzen := func() -> void:
+		symbol.position = Vector2(links + 15.0, knopf.size.y * 0.5)
+	knopf.resized.connect(setzen)
+	setzen.call()
 
 
 func zeige_turmwahl(aktiver_typ: String, vorrate: int, daten: Dictionary) -> void:

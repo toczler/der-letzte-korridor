@@ -35,6 +35,13 @@ func _initialize() -> void:
 	quit(0 if fehler == OK else 1)
 
 
+func _schatten(box: StyleBoxFlat, groesse: int = 8) -> StyleBoxFlat:
+	box.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
+	box.shadow_size = groesse
+	box.shadow_offset = Vector2(0, 3)
+	return box
+
+
 func _box(hintergrund: Color, rand: Color = Color(0, 0, 0, 0), rand_breite: int = 0, radius: int = 6, rand_x: float = 10.0, rand_y: float = 6.0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = hintergrund
@@ -93,11 +100,13 @@ func _erstelle_theme() -> Theme:
 	theme.set_stylebox("panel", "Panel", _box(FLAECHE, RAND, 1, 8, 12.0, 10.0))
 	for variante in ["HudPanel", "DialogPanel", "GefahrPanel", "KartePanel", "MeldungPanel", "BadgePanel"]:
 		theme.set_type_variation(variante, "PanelContainer")
-	theme.set_stylebox("panel", "HudPanel", _box(Color(0.06, 0.075, 0.065, 0.84), RAND, 1, 8, 12.0, 8.0))
-	theme.set_stylebox("panel", "DialogPanel", _box(FLAECHE_FEST, RAND_HELL, 2, 12, 24.0, 20.0))
-	theme.set_stylebox("panel", "GefahrPanel", _box(Color(0.12, 0.075, 0.07, 0.98), GEFAHR, 2, 12, 24.0, 20.0))
-	theme.set_stylebox("panel", "KartePanel", _box(FLAECHE, RAND, 1, 10, 18.0, 16.0))
-	var meldung := _box(Color(0.05, 0.065, 0.055, 0.80), AKZENT, 0, 6, 14.0, 7.0)
+	# 2026-12-09: a little more opaque and with a soft drop shadow, so the panels lift off the
+	# brighter, textured map.
+	theme.set_stylebox("panel", "HudPanel", _schatten(_box(Color(0.06, 0.075, 0.065, 0.91), RAND, 1, 10, 12.0, 8.0)))
+	theme.set_stylebox("panel", "DialogPanel", _schatten(_box(FLAECHE_FEST, RAND_HELL, 2, 12, 24.0, 20.0), 14))
+	theme.set_stylebox("panel", "GefahrPanel", _schatten(_box(Color(0.12, 0.075, 0.07, 0.98), GEFAHR, 2, 12, 24.0, 20.0), 14))
+	theme.set_stylebox("panel", "KartePanel", _schatten(_box(FLAECHE, RAND, 1, 10, 18.0, 16.0)))
+	var meldung := _schatten(_box(Color(0.05, 0.065, 0.055, 0.88), AKZENT, 0, 6, 14.0, 7.0))
 	meldung.border_width_left = 3
 	theme.set_stylebox("panel", "MeldungPanel", meldung)
 	theme.set_stylebox("panel", "BadgePanel", _box(Color(0.17, 0.21, 0.15, 0.95), RAND_HELL, 1, 6, 10.0, 5.0))
