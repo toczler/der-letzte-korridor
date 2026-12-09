@@ -9,8 +9,8 @@ const MUENDUNG := {
 	"Scharf": -40.0,
 	"Granat": -23.0,
 	"Flammen": -28.0,
-	"Gepard": -36.0,
-	"Roland": -28.0,
+	"Flakpanzer": -36.0,
+	"Raketenwerfer": -28.0,
 	"Abwehrdrohne": -18.0,
 }
 
@@ -40,7 +40,7 @@ func richte_ein(neue_ebene: String, typ_name: String, neue_farbe: Color, neue_la
 	lauf_farbe = neue_lauf_farbe
 	_phase = randf() * TAU
 	# Only animated looks redraw every frame.
-	set_process(art in ["Flammen", "Gepard", "Roland", "Abwehrdrohne"])
+	set_process(art in ["Flammen", "Flakpanzer", "Raketenwerfer", "Abwehrdrohne"])
 	queue_redraw()
 
 
@@ -62,9 +62,9 @@ func _draw() -> void:
 			_zeichne_granatwerfer()
 		"Flammen":
 			_zeichne_flammenwerfer()
-		"Gepard":
+		"Flakpanzer":
 			_zeichne_flakpanzer()
-		"Roland":
+		"Raketenwerfer":
 			_zeichne_raketenwerfer()
 		"Abwehrdrohne":
 			_zeichne_abwehrdrohne()
@@ -75,7 +75,7 @@ func _draw() -> void:
 func _zeichne_sockel() -> void:
 	draw_circle(Vector2(3, 5), 27.0, Color(0.05, 0.08, 0.05, 0.14))
 	match art:
-		"Gepard", "Roland":
+		"Flakpanzer", "Raketenwerfer":
 			_zeichne_fahrgestell()
 		"Abwehrdrohne":
 			_zeichne_landeplatz()
@@ -199,8 +199,8 @@ func _zeichne_flakpanzer() -> void:
 	]), turm.darkened(0.35), 1.2, true)
 	for x in [-8.0, 8.0]:
 		draw_rect(Rect2(x - 2.5, -14, 5, 6), lauf_farbe.lightened(0.2), true)
-		draw_line(Vector2(x, -12), Vector2(x, MUENDUNG["Gepard"]), lauf_farbe, 2.2)
-		draw_rect(Rect2(x - 1.6, MUENDUNG["Gepard"], 3.2, 3.0), lauf_farbe.lightened(0.1), true)
+		draw_line(Vector2(x, -12), Vector2(x, MUENDUNG["Flakpanzer"]), lauf_farbe, 2.2)
+		draw_rect(Rect2(x - 1.6, MUENDUNG["Flakpanzer"], 3.2, 3.0), lauf_farbe.lightened(0.1), true)
 	draw_circle(Vector2(0, 0), 3.0, turm.darkened(0.25))
 	var radar := Vector2.RIGHT.rotated(_zeit * 3.0 + _phase) * 7.0
 	draw_line(Vector2(0, 8) - radar, Vector2(0, 8) + radar, Color(0.85, 0.9, 0.85), 2.4)

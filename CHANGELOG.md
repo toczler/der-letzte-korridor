@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 – 2026-12-09
+
+- Renamed the air defence towers to generic names: "Gepard" is now the Flakpanzer (AA tank) and "Roland" the
+  Raketenwerfer (missile launcher). Balance and looks are unchanged.
+- New screenshots in the README.
+
 ## 0.3.0 – 2026-12-09
 
 - Smooth roads: road and zombie route are curves through the same points instead of straight pieces with corners

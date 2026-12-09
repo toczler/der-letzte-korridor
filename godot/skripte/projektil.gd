@@ -141,13 +141,13 @@ func _projektilform_aktualisieren() -> void:
 			Vector2(-6, 10), Vector2(-8, -6)
 		])
 		$Koerper.color = Color(1.0, 0.52, 0.18, 0.92)
-	elif typ_name.contains("Gepard"):
+	elif typ_name.contains("Flakpanzer"):
 		geschwindigkeit = 760.0
 		$Koerper.polygon = PackedVector2Array([
 			Vector2(-2, -16), Vector2(2, -16), Vector2(4, 8), Vector2(-4, 8)
 		])
 		$Koerper.color = Color(0.98, 0.94, 0.62, 1.0)
-	elif typ_name.contains("Roland"):
+	elif typ_name.contains("Raketenwerfer"):
 		geschwindigkeit = 560.0
 		$Koerper.polygon = PackedVector2Array([
 			Vector2(0, -16), Vector2(8, -4), Vector2(8, 8), Vector2(0, 16), Vector2(-8, 8), Vector2(-8, -4)

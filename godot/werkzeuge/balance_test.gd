@@ -24,9 +24,9 @@ const PLAENE := {
 	"praezision": ["MG-Nest", "Scharfschütze", "Scharfschütze", "MG-Nest", "Scharfschütze", "Scharfschütze", "Scharfschütze"],
 	"sprengkraft": ["MG-Nest", "Granatwerfer", "Scharfschütze", "Granatwerfer", "Granatwerfer", "Granatwerfer", "Granatwerfer"],
 	"branddruck": ["MG-Nest", "Flammenwerfer", "Flammenwerfer", "Scharfschütze", "Flammenwerfer", "Granatwerfer", "Flammenwerfer"],
-	"luft_ausgewogen": ["Gepard", "Roland", "Abwehrdrohne", "Gepard", "Roland", "Abwehrdrohne", "Gepard"],
-	"nur_gepard": ["Gepard", "Gepard", "Gepard", "Gepard", "Gepard", "Gepard", "Gepard"],
-	"nur_roland": ["Roland", "Roland", "Roland", "Roland", "Roland", "Roland", "Roland"],
+	"luft_ausgewogen": ["Flakpanzer", "Raketenwerfer", "Abwehrdrohne", "Flakpanzer", "Raketenwerfer", "Abwehrdrohne", "Flakpanzer"],
+	"nur_flakpanzer": ["Flakpanzer", "Flakpanzer", "Flakpanzer", "Flakpanzer", "Flakpanzer", "Flakpanzer", "Flakpanzer"],
+	"nur_raketenwerfer": ["Raketenwerfer", "Raketenwerfer", "Raketenwerfer", "Raketenwerfer", "Raketenwerfer", "Raketenwerfer", "Raketenwerfer"],
 	"nur_abwehrdrohne": ["Abwehrdrohne", "Abwehrdrohne", "Abwehrdrohne", "Abwehrdrohne", "Abwehrdrohne", "Abwehrdrohne", "Abwehrdrohne"]
 }
 const ENTSCHEIDUNG_INTERVALL := 0.25

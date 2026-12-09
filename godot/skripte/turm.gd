@@ -83,7 +83,7 @@ const SPEZIALISIERUNGEN := {
 			"brand_schaden": 2.2
 		}
 	},
-	"Gepard": {
+	"Flakpanzer": {
 		"spurfeuer": {
 			"name": "Spurfeuer",
 			"beschreibung": "Mehr Feuerrate gegen schnelle Flugziele.",
@@ -97,7 +97,7 @@ const SPEZIALISIERUNGEN := {
 			"bonus_gegen_schwere": 1.25
 		}
 	},
-	"Roland": {
+	"Raketenwerfer": {
 		"radarlink": {
 			"name": "Radarlink",
 			"beschreibung": "Größere Reichweite und schnellere Zielerfassung.",
@@ -193,10 +193,10 @@ func richte_ein(neuer_typ_name: String, daten: Dictionary) -> void:
 		brand_dauer = 1.8
 		krit_chance = 0.03
 		krit_schaden_faktor = 1.55
-	elif typ_name.contains("Gepard"):
+	elif typ_name.contains("Flakpanzer"):
 		krit_chance = 0.05
 		krit_schaden_faktor = 1.75
-	elif typ_name.contains("Roland"):
+	elif typ_name.contains("Raketenwerfer"):
 		bonus_gegen_schwere = 1.35
 		krit_chance = 0.08
 		krit_schaden_faktor = 2.1
@@ -285,9 +285,9 @@ func _ziel_wert(kandidat: Node2D, kandidaten: Array, distanz: float) -> float:
 		return cluster_wert + fortschritt * 12.0 + _typ_gewicht(typ_name_ziel) * 24.0 - distanz * 0.02
 	if typ_name.contains("Flammen"):
 		return cluster_wert * 0.95 + fortschritt * 22.0 + _sprinter_bonus(typ_name_ziel) * 0.7 - distanz * 0.015
-	if typ_name.contains("Gepard"):
+	if typ_name.contains("Flakpanzer"):
 		return _sprinter_bonus(typ_name_ziel) * 1.8 + fortschritt * 32.0 + (_effektive_reichweite() - distanz) * 0.26
-	if typ_name.contains("Roland"):
+	if typ_name.contains("Raketenwerfer"):
 		return leben_wert * 1.8 + _typ_gewicht(typ_name_ziel) * 132.0 + fortschritt * 16.0 - distanz * 0.03
 	if typ_name.contains("Abwehrdrohne"):
 		return cluster_wert * 0.42 + fortschritt * 28.0 + (_effektive_reichweite() - distanz) * 0.28
@@ -410,10 +410,10 @@ func _spezialisierungs_schluessel() -> String:
 		return "Granatwerfer"
 	if typ_name.contains("Flammen"):
 		return "Flammenwerfer"
-	if typ_name.contains("Gepard"):
-		return "Gepard"
-	if typ_name.contains("Roland"):
-		return "Roland"
+	if typ_name.contains("Flakpanzer"):
+		return "Flakpanzer"
+	if typ_name.contains("Raketenwerfer"):
+		return "Raketenwerfer"
 	if typ_name.contains("Abwehrdrohne"):
 		return "Abwehrdrohne"
 	return "MG-Nest"
@@ -500,7 +500,7 @@ func _reichweitenfarbe_aktualisieren() -> void:
 		_reichweiten_farbe = Color(0.96, 0.52, 0.22, 0.42)
 	elif typ_name.contains("Scharf"):
 		_reichweiten_farbe = Color(0.56, 0.82, 0.98, 0.38)
-	elif typ_name.contains("Roland") or typ_name.contains("Gepard") or typ_name.contains("Abwehrdrohne"):
+	elif typ_name.contains("Raketenwerfer") or typ_name.contains("Flakpanzer") or typ_name.contains("Abwehrdrohne"):
 		_reichweiten_farbe = Color(0.70, 0.86, 0.78, 0.40)
 	else:
 		_reichweiten_farbe = Color(0.96, 0.74, 0.34, 0.38)
@@ -568,7 +568,7 @@ func _turmform_aktualisieren() -> void:
 			Vector2(-11, -7), Vector2(11, -7), Vector2(14, 0), Vector2(11, 7), Vector2(-11, 7), Vector2(-14, 0)
 		])
 		$Kopf.color = Color(0.98, 0.58, 0.24, 1.0)
-	elif typ_name.contains("Gepard"):
+	elif typ_name.contains("Flakpanzer"):
 		$LaufDrehpunkt/Lauf.polygon = PackedVector2Array([
 			Vector2(-10, -10), Vector2(-2, -10), Vector2(-1, -34), Vector2(-9, -34)
 		])
@@ -577,7 +577,7 @@ func _turmform_aktualisieren() -> void:
 			Vector2(-12, -10), Vector2(12, -10), Vector2(14, 0), Vector2(12, 10), Vector2(-12, 10), Vector2(-14, 0)
 		])
 		$Kopf.color = Color(0.84, 0.90, 0.78, 1.0)
-	elif typ_name.contains("Roland"):
+	elif typ_name.contains("Raketenwerfer"):
 		$LaufDrehpunkt/Lauf.polygon = PackedVector2Array([
 			Vector2(-6, -8), Vector2(6, -8), Vector2(8, -36), Vector2(-8, -36)
 		])
@@ -644,13 +644,13 @@ func _schussprofil_anwenden() -> void:
 		$Schussspieler.volume_db = AUDIO_EINSTELLUNGEN.effekt_db(-7.0)
 		$Schussspieler.pitch_scale = 1.04
 		_blitz_farbe = Color(1.0, 0.52, 0.18, 0.92)
-	elif typ_name.contains("Gepard"):
-		$Schussspieler.stream = KLANG.schuss("Gepard", _waffenklangprofil)
+	elif typ_name.contains("Flakpanzer"):
+		$Schussspieler.stream = KLANG.schuss("Flakpanzer", _waffenklangprofil)
 		$Schussspieler.volume_db = AUDIO_EINSTELLUNGEN.effekt_db(-7.0)
 		$Schussspieler.pitch_scale = 1.12
 		_blitz_farbe = Color(0.96, 0.94, 0.66, 0.92)
-	elif typ_name.contains("Roland"):
-		$Schussspieler.stream = KLANG.schuss("Roland", _waffenklangprofil)
+	elif typ_name.contains("Raketenwerfer"):
+		$Schussspieler.stream = KLANG.schuss("Raketenwerfer", _waffenklangprofil)
 		$Schussspieler.volume_db = AUDIO_EINSTELLUNGEN.effekt_db(-4.0)
 		$Schussspieler.pitch_scale = 0.94
 		_blitz_farbe = Color(1.0, 0.82, 0.44, 0.96)

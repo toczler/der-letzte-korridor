@@ -21,7 +21,7 @@ $bodenplaene = @("ausgewogen", "nur_mg", "nur_scharfschuetze", "praezision", "sp
 $plaene = @{
 	"1" = $bodenplaene
 	"2" = $bodenplaene + @("branddruck")
-	"3" = @("luft_ausgewogen", "nur_gepard", "nur_roland", "nur_abwehrdrohne")
+	"3" = @("luft_ausgewogen", "nur_flakpanzer", "nur_raketenwerfer", "nur_abwehrdrohne")
 	"4" = $bodenplaene + @("branddruck")
 }
 

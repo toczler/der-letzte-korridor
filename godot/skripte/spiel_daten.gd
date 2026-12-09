@@ -10,7 +10,7 @@ extends RefCounted
 #   Defence drone damage 19 -> 24                           (weakest air tower)
 #   Enemy health from wave 25 an extra +1.2 % per wave     (fully upgraded, the position never fell)
 # Round 2 (finding from the first balance report after the change):
-#   Roland        damage 118 -> 100                         (nur_roland was the only plan to hold wave 80)
+#   Raketenwerfer damage 118 -> 100                         (nur_raketenwerfer was the only plan to hold wave 80)
 #   Flamethrower  damage 8 -> 7                             (branddruck 10-12 waves ahead of all others)
 
 const TURM_DATEN := {
@@ -50,7 +50,7 @@ const TURM_DATEN := {
 		"lauf_farbe": Color(0.18, 0.12, 0.09, 1.0),
 		"beschreibung": "Kurze Reichweite, hält Gruppen mit Branddruck nieder."
 	},
-	"Gepard": {
+	"Flakpanzer": {
 		"kosten": 74,
 		"reichweite": 246.0,
 		"feuerrate": 0.22,
@@ -59,7 +59,7 @@ const TURM_DATEN := {
 		"lauf_farbe": Color(0.10, 0.11, 0.10, 1.0),
 		"beschreibung": "Schnelle Flak gegen nahe Flugziele."
 	},
-	"Roland": {
+	"Raketenwerfer": {
 		"kosten": 108,
 		"reichweite": 396.0,
 		"feuerrate": 1.32,

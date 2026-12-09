@@ -106,12 +106,12 @@ static func _erstelle_schuss_stream(lokaler_typ_name: String, klangprofil: Strin
 		grundfrequenz = 150.0
 		oberton = 210.0
 		lautstaerke = 0.48
-	elif lokaler_typ_name.contains("Gepard"):
+	elif lokaler_typ_name.contains("Flakpanzer"):
 		dauer = 0.10
 		grundfrequenz = 230.0
 		oberton = 460.0
 		lautstaerke = 0.58
-	elif lokaler_typ_name.contains("Roland"):
+	elif lokaler_typ_name.contains("Raketenwerfer"):
 		dauer = 0.28
 		grundfrequenz = 120.0
 		oberton = 240.0
@@ -137,11 +137,11 @@ static func _erstelle_schuss_stream(lokaler_typ_name: String, klangprofil: Strin
 			dauer = 0.28
 			oberton = 120.0
 	if klangprofil == "luftabwehr":
-		if lokaler_typ_name.contains("Gepard"):
+		if lokaler_typ_name.contains("Flakpanzer"):
 			dauer = 0.09
 			grundfrequenz = 280.0
 			oberton = 620.0
-		elif lokaler_typ_name.contains("Roland"):
+		elif lokaler_typ_name.contains("Raketenwerfer"):
 			dauer = 0.34
 			grundfrequenz = 150.0
 			oberton = 82.0

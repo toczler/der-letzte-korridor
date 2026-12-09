@@ -42,8 +42,8 @@ Each map has seven build spots and its own wave profile and music. Your five bes
 | Scharfschütze (sniper) | 1, 2, 4 | Long range, high damage against tanks and colossi |
 | Granatwerfer (grenade launcher) | 1, 2, 4 | Area damage where groups bunch up |
 | Flammenwerfer (flamethrower) | 2, 4 | Short range, keeps groups down with fire |
-| Gepard | 3 | Fast flak against nearby air targets |
-| Roland | 3 | Long range, hard hits against heavy air targets |
+| Flakpanzer (AA tank) | 3 | Fast flak against nearby air targets |
+| Raketenwerfer (missile launcher) | 3 | Long range, hard hits against heavy air targets |
 | Abwehrdrohne (defence drone) | 3 | Reacts quickly to changing attack directions |
 
 Towers go up to level 6; from level 3 you choose one of two specialisations for free. Demolishing gives back 60 %

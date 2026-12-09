@@ -36,11 +36,11 @@ const LEVELS := [
 		"kurzname": "Luftabwehr",
 		"beschreibung": "Luftabwehr ohne feste Wege. Flugzombies greifen den Bunker aus zufälligen Richtungen an.",
 		"szene": "res://szenen/spielfeld_level3.tscn",
-		"tuerme": ["Gepard", "Roland", "Abwehrdrohne"],
+		"tuerme": ["Flakpanzer", "Raketenwerfer", "Abwehrdrohne"],
 		"gegner": "Drohnen, Stördrohnen, ab Welle 7 Bomberdrohnen",
 		"tipps": [
 			"Angriffe kommen von allen Seiten: den Ring um den Bunker gleichmäßig besetzen.",
-			"Gepard gegen schnelle Drohnen, Roland gegen schwere Bomberdrohnen.",
+			"Flakpanzer gegen schnelle Drohnen, Raketenwerfer gegen schwere Bomberdrohnen.",
 			"Abwehrdrohnen schließen Lücken zwischen den Sektoren."
 		]
 	},

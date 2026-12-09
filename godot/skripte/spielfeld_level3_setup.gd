@@ -111,7 +111,7 @@ func _setze_level_meta() -> void:
 	spielfeld.set_meta("wellenprofil", "luftabwehr")
 	spielfeld.set_meta("musikprofil", "alarm")
 	spielfeld.set_meta("waffenklangprofil", "luftabwehr")
-	spielfeld.set_meta("verfuegbare_turmtypen", ["Gepard", "Roland", "Abwehrdrohne"])
+	spielfeld.set_meta("verfuegbare_turmtypen", ["Flakpanzer", "Raketenwerfer", "Abwehrdrohne"])
 	spielfeld.set_meta("kamera_position", BUNKER_POSITION)
 	spielfeld.set_meta("kamera_zoom", Vector2(0.78, 0.78))
 	spielfeld.set_meta("luftspawn_radius", 640.0)
