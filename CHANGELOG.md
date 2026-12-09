@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.4 – 2026-12-09
+
+- Fixed: a light vertical seam across the meadow on map 1. The ground shader's random hash used sin(), which
+  some GPUs compute imprecisely for large values; it now uses plain arithmetic.
+- New icons in the HUD and menus, in one style: chevrons for the wave (instead of two sine waves), a skull for
+  enemies (instead of a smiley), an ammo crate for supplies, a cog for admin, a sledgehammer for demolish, a
+  power symbol for quit, and cleaner restart and main menu icons.
+
 ## 0.3.3 – 2026-12-09
 
 - Faster on laptop graphics: the ground and road shaders now run once when a map or the menu loads, and the

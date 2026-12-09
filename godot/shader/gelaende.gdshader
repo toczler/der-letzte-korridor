@@ -17,8 +17,12 @@ void vertex() {
 	welt = VERTEX;
 }
 
+// Hash without sin(): GPUs compute sin() of large arguments imprecisely (Intel UHD 620 drew a
+// light vertical seam across map 1 at one noise grid line). Arithmetic-only hash after Dave Hoskins.
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
 }
 
 // Gradient noise with quintic fade: no visible square facets (value noise showed them).
