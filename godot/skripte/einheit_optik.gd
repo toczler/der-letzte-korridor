@@ -208,20 +208,16 @@ func _zeichne_laeufer() -> void:
 				draw_rect(Rect2(Vector2(seite * 15.0 - 5.0, -6.0) * gross, Vector2(10, 12) * gross), Color(0.18, 0.18, 0.2), false, 1.5)
 		"Koloss":
 			# 2026-12-09: hunched back instead of a row of white spikes (read as teeth):
-			# a darker hump with small ridges in the body colour, bone stubs at the shoulders, a scar.
+			# a darker hump with knobs along the spine and a scar.
 			var buckel := grundfarbe.darkened(0.2)
 			_ellipse_gedreht(Vector2(0, 4.5) * gross, Vector2(13.5, 7.5) * gross, 0.0, buckel)
-			var knochen := Color(0.80, 0.76, 0.66).lerp(grundfarbe, 0.35)
-			for i in range(4):
-				# Vertebrae: short ridges getting smaller towards the back.
-				var mitte := Vector2(0, 0.5 + i * 3.0) * gross
-				var halb := (3.2 - i * 0.55) * gross
-				draw_line(mitte - Vector2(halb, 0), mitte + Vector2(halb, 0), knochen, 1.8 * gross)
+			# 2026-12-09 (second pass): no light bones at all, they still read as white spikes.
+			# Heavy shoulder muscles and dark knobs along the spine, all in the body colour.
 			for seite in [-1.0, 1.0]:
-				var basis := Vector2(seite * 15.0, 1.0) * gross
-				draw_colored_polygon(PackedVector2Array([
-					basis + Vector2(seite * -1.0, -2.2) * gross, basis + Vector2(seite * 5.0, 2.0) * gross,
-					basis + Vector2(seite * -0.5, 2.4) * gross]), knochen)
+				_ellipse_gedreht(Vector2(seite * 9.5, 0.0) * gross, Vector2(5.5, 4.5) * gross, seite * 0.35, grundfarbe.darkened(0.1))
+			var wirbel := grundfarbe.darkened(0.38)
+			for i in range(4):
+				draw_circle(Vector2(0, 0.5 + i * 3.0) * gross, (1.9 - i * 0.3) * gross, wirbel)
 			var narbe := grundfarbe.darkened(0.5)
 			draw_line(Vector2(5, 3) * gross, Vector2(11, 8) * gross, narbe, 1.3)
 			for k in range(3):
