@@ -2,6 +2,7 @@ extends Control
 
 const AUDIO_EINSTELLUNGEN := preload("res://skripte/audio_einstellungen.gd")
 const SPRACHE := preload("res://skripte/sprache.gd")
+const EINMAL_ZEICHNEN := preload("res://skripte/einmal_zeichnen.gd")
 const GEDIMMT := "#a4b09e"
 const AKZENT := "#edb854"
 const LEVELS := [
@@ -79,6 +80,9 @@ var _gewaehlt: int = 0
 var _level_knoepfe: Array[Button] = []
 var _level_gruppe := ButtonGroup.new()
 var _laedt: bool = true
+# Menu ground drawn once into a picture (see _hintergrund_backen).
+var _hintergrund_bild: Sprite2D = null
+var _backen_geplant := false
 
 
 func _ready() -> void:
@@ -278,3 +282,23 @@ void fragment() {
 	vignette.material = vignetten_material
 	add_child(vignette)
 	move_child(vignette, $Inhalt.get_index())
+	# The noise shaders are slow on laptop GPUs: draw the ground once into a picture.
+	resized.connect(_hintergrund_backen_planen)
+	_hintergrund_backen.call_deferred()
+
+
+func _hintergrund_backen_planen() -> void:
+	if _hintergrund_bild != null and not _backen_geplant:
+		_backen_geplant = true
+		get_tree().create_timer(0.3).timeout.connect(_hintergrund_backen)
+
+
+func _hintergrund_backen() -> void:
+	_backen_geplant = false
+	EINMAL_ZEICHNEN.entfernen(_hintergrund_bild)
+	_hintergrund_bild = null
+	if not EINMAL_ZEICHNEN.moeglich() or size.x < 2.0 or size.y < 2.0:
+		return
+	var bereich := Rect2(Vector2.ZERO, size)
+	_hintergrund_bild = EINMAL_ZEICHNEN.backen([$Flaeche, $KorridorSchatten, $Korridor], bereich,
+			EINMAL_ZEICHNEN.massstab_fuer(get_viewport(), 1.0, bereich), "HintergrundBild")

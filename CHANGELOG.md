@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 – 2026-12-09
+
+- Faster on laptop graphics: the ground and road shaders now run once when a map or the menu loads, and the
+  game shows the stored picture after that. On an Intel UHD 620 a map went from about 8 FPS to 40–60 FPS at
+  1920×1080 (19 → 54–88 FPS at 1280×720). The look is the same, but water ripples and cloud shadows no longer
+  move. The picture is drawn again when the window size changes.
+
 ## 0.3.2 – 2026-12-09
 
 - Fixed: shots were drawn pointing up for their first frame, so the long sniper tracer came out sideways.

@@ -14,6 +14,7 @@ const STRASSEN_KURVE := preload("res://skripte/strassen_kurve.gd")
 const GELAENDE_SHADER := preload("res://shader/gelaende.gdshader")
 const STRASSEN_SHADER := preload("res://shader/strasse.gdshader")
 const BUNKER_OPTIK := preload("res://skripte/bunker_optik.gd")
+const EINMAL_ZEICHNEN := preload("res://skripte/einmal_zeichnen.gd")
 const KLANG := preload("res://skripte/klang_bibliothek.gd")
 const SPIEL_DATEN := preload("res://skripte/spiel_daten.gd")
 const TURM_DATEN := SPIEL_DATEN.TURM_DATEN
@@ -84,6 +85,10 @@ var _wellen_spawn_bunker_ziel: Vector2 = Vector2.ZERO
 var _wellen_spawn_plan: Dictionary = {}
 var _wellen_spawn_typen: Array[Dictionary] = []
 var _wellen_spawn_zielabstand: float = 38.0
+# Ground and road drawn once into pictures (see _gelaende_und_strasse_backen).
+var _gebacken_boden: Sprite2D = null
+var _gebacken_strasse: Sprite2D = null
+var _backen_geplant := false
 # Smoothed zombie route and its position in the original waypoints (see _strassen_glaetten).
 var _route_glatt: Array[Vector2] = []
 var _musik_in_arbeit := ""
@@ -242,6 +247,10 @@ func _strassenbreite_anpassen() -> void:
 	strasse.width = 90.0 if breit else 84.0
 	strasse_kern.width = 78.0 if breit else 72.0
 	strasse_glanz.width = 6.0 if breit else 5.0
+	# A new window size changes road width and sharpness: draw the pictures again.
+	if _gebacken_boden != null and not _backen_geplant:
+		_backen_geplant = true
+		get_tree().create_timer(0.3).timeout.connect(_gelaende_und_strasse_backen)
 
 
 # --- Building and selection -------------------------------------------------
@@ -621,6 +630,30 @@ func _strassen_glaetten() -> void:
 			if herkunft.distance_to(basis_ort) > 60.0:
 				break
 		bunker_optik.eingang = (herkunft - basis_ort).angle() - $Basis.global_rotation
+	_gelaende_und_strasse_backen()
+
+
+## The ground and road shaders never change, but cost most of the frame on laptop
+## GPUs. They are drawn once into two pictures (two, because level 4 puts its
+## islands between ground and road).
+func _gelaende_und_strasse_backen() -> void:
+	_backen_geplant = false
+	EINMAL_ZEICHNEN.entfernen(_gebacken_boden)
+	EINMAL_ZEICHNEN.entfernen(_gebacken_strasse)
+	_gebacken_boden = null
+	_gebacken_strasse = null
+	if not EINMAL_ZEICHNEN.moeglich():
+		return
+	var hintergrund: ColorRect = $Hintergrund
+	var boden_bereich := Rect2(hintergrund.position, hintergrund.size)
+	var zoom := spielkamera.zoom.x
+	_gebacken_boden = EINMAL_ZEICHNEN.backen([hintergrund], boden_bereich,
+			EINMAL_ZEICHNEN.massstab_fuer(get_viewport(), zoom, boden_bereich), "BodenBild")
+	var linien := [strasse_schatten, strasse, strasse_kern]
+	var strassen_bereich := EINMAL_ZEICHNEN.linien_bereich(linien)
+	if strassen_bereich.has_area():
+		_gebacken_strasse = EINMAL_ZEICHNEN.backen(linien, strassen_bereich,
+				EINMAL_ZEICHNEN.massstab_fuer(get_viewport(), zoom, strassen_bereich), "StrassenBild")
 
 
 ## Dirt-road shader (ruts, gravel, frayed edges) on the road surface and its verge.
