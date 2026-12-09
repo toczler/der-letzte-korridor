@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.2 – 2026-12-09
+
+- Fixed: shots were drawn pointing up for their first frame, so the long sniper tracer came out sideways.
+- New projectiles: glowing tracers with a fading tail (machine gun, sniper, AA tank), a mortar shell and a missile
+  with exhaust flame and smoke trail, a flickering fireball with embers, a pulsing energy bolt for the defence drone.
+- New sounds: shots are noise cracks with a falling thump instead of sine beeps (echo for the sniper, whoosh
+  for flamethrower and missiles, a zap for the defence drone); the old noise repeated every 2048 samples and
+  added a buzz. No sound reaches full scale any more.
+- New music: a 32 s loop per mood (calm, pressure, alarm) with chords, bass, an arpeggio that changes over four
+  sections, light drums and an echo, instead of an 8 s loop of sine tones. It is built on a worker thread, so
+  starting a map does not freeze.
+- Map 3 (air defence) is harder: drones get more health per wave, grow a little faster late on and come in
+  denser; before, every build plan held all 60 waves.
+
 ## 0.3.1 – 2026-12-09
 
 - Renamed the air defence towers to generic names: "Gepard" is now the Flakpanzer (AA tank) and "Roland" the

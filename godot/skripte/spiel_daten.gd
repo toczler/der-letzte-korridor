@@ -233,7 +233,8 @@ static func zufallswelle(stufe: int, profil: String) -> Dictionary:
 		if stufe >= 8:
 			titel = "Schwarmkeil"
 		anzahl = 6 + stufe * 2 + int(stufe / 2)
-		leben = 44.0 + stufe * 14.0
+		# Balance 2026-12-09: was 44 + 14 per wave; every plan held all 60 waves.
+		leben = 52.0 + stufe * 17.0
 		geschwindigkeit = 29.0
 	elif profil == "insel":
 		titel = "Landungsstoß"
@@ -245,6 +246,9 @@ static func zufallswelle(stufe: int, profil: String) -> Dictionary:
 		leben = 62.0 + stufe * 18.0
 		geschwindigkeit = 43.0
 	leben *= spaetwellen_leben_faktor(stufe)
+	if profil == "luftabwehr":
+		# Air waves grow a little faster late on (x1.18 at wave 60 on top).
+		leben *= 1.0 + 0.005 * float(maxi(stufe - SPAETWELLEN_AB, 0))
 	return {
 		"titel": titel,
 		"anzahl": anzahl,
@@ -275,7 +279,7 @@ static func spawn_fluss_abstand(welle: int, profil: String) -> float:
 		spaetwellen_bonus += 3.0
 	match profil:
 		"luftabwehr":
-			return 18.0 + spaetwellen_bonus
+			return 16.0 + spaetwellen_bonus
 		"sprinter_panzer":
 			return 25.0 + spaetwellen_bonus
 		"insel":

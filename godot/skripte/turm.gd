@@ -345,6 +345,9 @@ func _schiesse_auf(ziel: Node2D) -> void:
 		if not projektil.has_method("richte_ein"):
 			return
 	projektil.global_position = $LaufDrehpunkt/ProjektilStart.global_position
+	# Fix 2026-12-09: without this the shot was drawn pointing up (rotation 0) for its first frame,
+	# the long sniper tracer visibly came out sideways before turning towards the target.
+	projektil.global_rotation = global_position.angle_to_point(ziel.global_position) + PI / 2.0
 	projektil.richte_ein(ziel, schaden, $Sockel.color, typ_name, _projektil_daten())
 	get_tree().current_scene.add_child(projektil)
 	_spiele_schussklang()

@@ -86,6 +86,8 @@ var _wellen_spawn_typen: Array[Dictionary] = []
 var _wellen_spawn_zielabstand: float = 38.0
 # Smoothed zombie route and its position in the original waypoints (see _strassen_glaetten).
 var _route_glatt: Array[Vector2] = []
+var _musik_in_arbeit := ""
+var _musik_aufgabe := -1
 var _route_stufen := PackedFloat32Array()
 
 
@@ -1166,6 +1168,51 @@ func _hole_verfuegbare_turmtypen() -> Array[String]:
 	return ergebnis
 
 
+## 2026-12-09: the 32 s music loop takes a few seconds to synthesize, so it is built on a worker
+## thread and starts when ready instead of freezing the start of the map.
+func _musik_laden(profil: String) -> void:
+	if KLANG.musik_bereit(profil):
+		_musik_starten(profil)
+		return
+	if _musik_in_arbeit == profil:
+		return
+	_musik_in_arbeit = profil
+	_musik_aufgabe = WorkerThreadPool.add_task(func() -> void:
+		var stream := KLANG.erzeuge_musik(profil)
+		_musik_fertig.call_deferred(profil, stream)
+	)
+
+
+func _musik_fertig(profil: String, stream: AudioStreamWAV) -> void:
+	_musik_aufgabe_abschliessen()
+	KLANG.merke_musik(profil, stream)
+	_musik_in_arbeit = ""
+	_musik_starten(profil)
+
+
+## Every WorkerThreadPool task has to be collected, otherwise Godot crashes on exit.
+func _musik_aufgabe_abschliessen() -> void:
+	if _musik_aufgabe >= 0:
+		WorkerThreadPool.wait_for_task_completion(_musik_aufgabe)
+		_musik_aufgabe = -1
+
+
+func _exit_tree() -> void:
+	_musik_aufgabe_abschliessen()
+
+
+func _musik_starten(profil: String) -> void:
+	if not is_inside_tree() or String(get_meta("musikprofil", "standard")) != profil:
+		return
+	musikspieler.stream = KLANG.musik(profil)
+	musikspieler.volume_db = AUDIO_EINSTELLUNGEN.musik_db(-17.0)
+	musikspieler.bus = &"Master"
+	if musikspieler.playing:
+		musikspieler.stop()
+	if AUDIO_EINSTELLUNGEN.musik_aktiv():
+		musikspieler.play()
+
+
 func anwenden_level_meta() -> void:
 	if not has_meta("level_name"):
 		set_meta("level_name", "Einsatzraum 1")
@@ -1182,13 +1229,7 @@ func anwenden_level_meta() -> void:
 	spielkamera.position = kamera_position if kamera_position is Vector2 else _kamera_standard_position
 	var kamera_zoom = get_meta("kamera_zoom", _kamera_standard_zoom)
 	spielkamera.zoom = kamera_zoom if kamera_zoom is Vector2 else _kamera_standard_zoom
-	musikspieler.stream = KLANG.musik(String(get_meta("musikprofil", "standard")))
-	musikspieler.volume_db = AUDIO_EINSTELLUNGEN.musik_db(-17.0)
-	musikspieler.bus = &"Master"
-	if musikspieler.playing:
-		musikspieler.stop()
-	if AUDIO_EINSTELLUNGEN.musik_aktiv():
-		musikspieler.play()
+	_musik_laden(String(get_meta("musikprofil", "standard")))
 	var turmliste: Array = []
 	for typ in _verfuegbare_turmtypen:
 		var daten := _hole_turmdaten(typ)
