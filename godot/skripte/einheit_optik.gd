@@ -4,12 +4,17 @@ extends Node2D
 ## "oben" (lights, rotor blades, flames, armour; in front of the body).
 ## Forward is up (-y); zombie.gd turns the whole look towards the direction of travel.
 
+## Animations are redrawn 30 times a second, not every frame: drawing in GDScript is the
+## biggest cost per frame on laptop CPUs. Movement stays smooth (it is the node position).
+const ANIMATIONS_TAKT := 1.0 / 30.0
+
 var ebene := "unten"
 var typ := ""
 var grundfarbe := Color(0.97, 0.46, 0.43)
 var fliegend := false
 
 var _zeit := 0.0
+var _bis_neu := 0.0
 var _phase := 0.0
 
 
@@ -19,12 +24,16 @@ func richte_ein(neue_ebene: String, neuer_typ: String, farbe: Color, ist_fliegen
 	grundfarbe = farbe
 	fliegend = ist_fliegend
 	_phase = randf() * TAU
+	_bis_neu = randf() * ANIMATIONS_TAKT
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
 	_zeit += delta
-	queue_redraw()
+	_bis_neu -= delta
+	if _bis_neu <= 0.0:
+		_bis_neu = ANIMATIONS_TAKT
+		queue_redraw()
 
 
 func _draw() -> void:

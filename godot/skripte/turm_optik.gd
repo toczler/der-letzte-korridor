@@ -14,6 +14,10 @@ const MUENDUNG := {
 	"Abwehrdrohne": -18.0,
 }
 
+## Animations are redrawn 30 times a second, not every frame: drawing in GDScript is the
+## biggest cost per frame on laptop CPUs. Movement stays smooth (it is the node position).
+const ANIMATIONS_TAKT := 1.0 / 30.0
+
 const SANDSACK := Color(0.80, 0.72, 0.53)
 const HELM := Color(0.30, 0.36, 0.26)
 
@@ -23,6 +27,7 @@ var farbe := Color(0.22, 0.31, 0.22)
 var lauf_farbe := Color(0.09, 0.09, 0.09)
 
 var _zeit := 0.0
+var _bis_neu := 0.0
 var _phase := 0.0
 
 
@@ -39,14 +44,30 @@ func richte_ein(neue_ebene: String, typ_name: String, neue_farbe: Color, neue_la
 	farbe = neue_farbe
 	lauf_farbe = neue_lauf_farbe
 	_phase = randf() * TAU
-	# Only animated looks redraw every frame.
-	set_process(art in ["Flammen", "Flakpanzer", "Raketenwerfer", "Abwehrdrohne"])
+	_bis_neu = randf() * ANIMATIONS_TAKT
+	set_process(_ist_animiert())
 	queue_redraw()
+
+
+## Only these parts move; everything else is drawn once.
+func _ist_animiert() -> bool:
+	if ebene == "sockel":
+		return art == "Abwehrdrohne"
+	return art in ["Flammen", "Flakpanzer", "Raketenwerfer", "Abwehrdrohne"]
+
+
+func _ready() -> void:
+	# 2026-12-09: richte_ein() usually runs before the tower is in the tree, and Godot then
+	# switched processing back on at ready, so every tower redrew every frame (26 ms/frame).
+	set_process(_ist_animiert())
 
 
 func _process(delta: float) -> void:
 	_zeit += delta
-	queue_redraw()
+	_bis_neu -= delta
+	if _bis_neu <= 0.0:
+		_bis_neu = ANIMATIONS_TAKT
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -8,6 +8,7 @@ extends Node2D
 var eingang := PI / 2.0
 
 var _zeit := 0.0
+var _bis_neu := 0.0
 var _basis: Node2D
 
 
@@ -18,9 +19,13 @@ func _ready() -> void:
 		(_basis.get_node(pfad) as CanvasItem).self_modulate.a = 0.0
 
 
+## Flag, radar and lights move slowly: 30 redraws a second are enough (see einheit_optik.gd).
 func _process(delta: float) -> void:
 	_zeit += delta
-	queue_redraw()
+	_bis_neu -= delta
+	if _bis_neu <= 0.0:
+		_bis_neu = 1.0 / 30.0
+		queue_redraw()
 
 
 func _farbe(pfad: String) -> Color:
