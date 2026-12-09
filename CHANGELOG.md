@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 – 2026-12-09
+
+- New enemy on map 4 (island), from wave 3: the swimmer rises from the sea beside the road, swims to the
+  shore (slower, half under water, with ripples and a wake) and walks on from there, dripping and
+  covered in seaweed. Guarding only the start of the road is no longer enough.
+- Enemies no longer just vanish: walkers burst into a splat with flying chunks, flyers explode into a small
+  fireball with debris. The stain fades away after a moment.
+- New hit effects: sparks for normal hits; grenade and missile hits get a fireball, a shock ring, smoke,
+  debris and a scorch mark.
+- The colossus has a new look: a hunched back with vertebrae, bone stubs and a scar instead of a row of
+  white spikes.
+- Fixed: new enemies first turned on the spot before walking off.
+- New drops: each one is a small object floating over a glowing ring with a soft beam of light: a crate
+  (supplies), a repair case (bunker), a scope (range), a golden bullet (critical hits) and an energy cell
+  (EMP). Only supplies still show a number.
+- The markers above enemies are now outlined badges: a snowflake for slowed (instead of a plain plus),
+  a cracked plate for armour broken and a burst for splash damage.
+
 ## 0.3.5 – 2026-12-09
 
 - Much smoother during waves on laptop hardware (Intel UHD 620, 1920×1080, all build spots used, wave 20):

@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://dqafkeob2s5as"]
+[gd_scene load_steps=4 format=3 uid="uid://dqafkeob2s5as"]
 
 [ext_resource type="Script" path="res://skripte/zombie.gd" id="1_4h0mq"]
+[ext_resource type="Script" path="res://skripte/status_symbol.gd" id="2_status"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_zombie"]
 radius = 18.0
@@ -20,37 +21,20 @@ polygon = PackedVector2Array(0, -9, 6, -6, 9, 0, 6, 6, 0, 9, -6, 6, -9, 0, -6, -
 color = Color(1, 0.86, 0.84, 1)
 
 [node name="DebuffSymbol" type="Node2D" parent="."]
+script = ExtResource("2_status")
+art = "frost"
 visible = false
 position = Vector2(0, -30)
 
-[node name="Ring" type="Polygon2D" parent="DebuffSymbol"]
-polygon = PackedVector2Array(0, -10, 7, -7, 10, 0, 7, 7, 0, 10, -7, 7, -10, 0, -7, -7)
-color = Color(0.45, 0.82, 1, 0.95)
-
-[node name="Kern" type="Polygon2D" parent="DebuffSymbol"]
-polygon = PackedVector2Array(-2, -10, 2, -10, 2, -2, 8, -2, 8, 2, 2, 2, 2, 10, -2, 10, -2, 2, -8, 2, -8, -2, -2, -2)
-color = Color(0.92, 0.98, 1, 0.95)
-
 [node name="PanzerbrecherSymbol" type="Node2D" parent="."]
+script = ExtResource("2_status")
+art = "panzer"
 visible = false
 position = Vector2(-20, -30)
 
-[node name="Ring" type="Polygon2D" parent="PanzerbrecherSymbol"]
-polygon = PackedVector2Array(0, -9, 6, -6, 9, 0, 6, 6, 0, 9, -6, 6, -9, 0, -6, -6)
-color = Color(1, 0.78, 0.28, 0.96)
-
-[node name="Kern" type="Polygon2D" parent="PanzerbrecherSymbol"]
-polygon = PackedVector2Array(0, -10, 4, -2, 10, 0, 4, 2, 0, 10, -4, 2, -10, 0, -4, -2)
-color = Color(0.34, 0.20, 0.08, 0.96)
-
 [node name="ExplosionSymbol" type="Node2D" parent="."]
+script = ExtResource("2_status")
+art = "explosion"
 visible = false
 position = Vector2(20, -30)
 
-[node name="Ring" type="Polygon2D" parent="ExplosionSymbol"]
-polygon = PackedVector2Array(0, -9, 5, -7, 9, -2, 7, 4, 2, 9, -4, 7, -9, 2, -7, -4, -2, -9)
-color = Color(1, 0.60, 0.26, 0.96)
-
-[node name="Kern" type="Polygon2D" parent="ExplosionSymbol"]
-polygon = PackedVector2Array(0, -5, 2, -2, 5, 0, 2, 2, 0, 5, -2, 2, -5, 0, -2, -2)
-color = Color(1, 0.92, 0.68, 0.98)

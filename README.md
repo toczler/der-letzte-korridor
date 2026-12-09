@@ -29,7 +29,7 @@ More screenshots (German interface):
 | 1 · Korridor | Classic corridor with a long outer bend to the bunker |
 | 2 · Schleife (loop) | Pressure map with more fast and heavy enemies; the flamethrower is available |
 | 3 · Luftabwehr (air defence) | Drones fly straight at the bunker from all sides; anti-aircraft towers only, no drops |
-| 4 · Insel (island) | Road and bridge to the bunker; coastal fog reduces the range of all towers; flamethrower available |
+| 4 · Insel (island) | Road and bridge to the bunker; coastal fog reduces the range of all towers; swimmers rise from the sea beside the road; flamethrower available |
 
 Each map has seven build spots and its own wave profile and music. Your five best waves per map are saved locally
 (Windows: `%APPDATA%\Godot\app_userdata\Der letzte Korridor\`).
@@ -47,7 +47,7 @@ Each map has seven build spots and its own wave profile and music. Your five bes
 | Abwehrdrohne (defence drone) | 3 | Reacts quickly to changing attack directions |
 
 Towers go up to level 6; from level 3 you choose one of two specialisations for free. Demolishing gives back 60 %
-of what you spent. Enemies: runners, sprinters, burning runners, tanks, colossi and three kinds of drones.
+of what you spent. Enemies: runners, sprinters, burning runners, tanks, colossi, swimmers (island map) and three kinds of drones.
 Killed enemies sometimes drop supplies, bunker repair, range or critical-hit buffs, or an EMP that slows everything.
 
 ## Controls
