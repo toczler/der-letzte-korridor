@@ -12,6 +12,8 @@ var ebene := "unten"
 var typ := ""
 var grundfarbe := Color(0.97, 0.46, 0.43)
 var fliegend := false
+# Swimmer still in the water (set by zombie.gd).
+var schwimmt := false
 
 var _zeit := 0.0
 var _bis_neu := 0.0
@@ -35,7 +37,12 @@ func richte_ein(neue_ebene: String, neuer_typ: String, farbe: Color, ist_fliegen
 func _ist_animiert() -> bool:
 	if ebene == "unten":
 		return true
-	return _ist_flieger() or typ == "Brandläufer"
+	return _ist_flieger() or typ in ["Brandläufer", "Schwimmer"]
+
+
+func setze_schwimmen(neu: bool) -> void:
+	schwimmt = neu
+	queue_redraw()
 
 
 func _ist_flieger() -> bool:
@@ -67,6 +74,8 @@ func _draw() -> void:
 			_zeichne_quadrokopter()
 		"Bomberdrohne":
 			_zeichne_bomber()
+		"Schwimmer":
+			_zeichne_schwimmer()
 		_:
 			_zeichne_laeufer()
 
@@ -198,12 +207,26 @@ func _zeichne_laeufer() -> void:
 				draw_rect(Rect2(Vector2(seite * 15.0 - 5.0, -6.0) * gross, Vector2(10, 12) * gross), Color(0.36, 0.38, 0.4), true)
 				draw_rect(Rect2(Vector2(seite * 15.0 - 5.0, -6.0) * gross, Vector2(10, 12) * gross), Color(0.18, 0.18, 0.2), false, 1.5)
 		"Koloss":
-			# Bony spikes along the shoulders.
-			for i in range(5):
-				var x := (-16.0 + i * 8.0) * gross
+			# 2026-12-09: hunched back instead of a row of white spikes (read as teeth):
+			# a darker hump with small ridges in the body colour, bone stubs at the shoulders, a scar.
+			var buckel := grundfarbe.darkened(0.2)
+			_ellipse_gedreht(Vector2(0, 4.5) * gross, Vector2(13.5, 7.5) * gross, 0.0, buckel)
+			var knochen := Color(0.80, 0.76, 0.66).lerp(grundfarbe, 0.35)
+			for i in range(4):
+				# Vertebrae: short ridges getting smaller towards the back.
+				var mitte := Vector2(0, 0.5 + i * 3.0) * gross
+				var halb := (3.2 - i * 0.55) * gross
+				draw_line(mitte - Vector2(halb, 0), mitte + Vector2(halb, 0), knochen, 1.8 * gross)
+			for seite in [-1.0, 1.0]:
+				var basis := Vector2(seite * 15.0, 1.0) * gross
 				draw_colored_polygon(PackedVector2Array([
-					Vector2(x - 3.0, 2.0), Vector2(x, 11.0 + absf(i - 2) * -1.5), Vector2(x + 3.0, 2.0)
-				]), Color(0.92, 0.88, 0.76))
+					basis + Vector2(seite * -1.0, -2.2) * gross, basis + Vector2(seite * 5.0, 2.0) * gross,
+					basis + Vector2(seite * -0.5, 2.4) * gross]), knochen)
+			var narbe := grundfarbe.darkened(0.5)
+			draw_line(Vector2(5, 3) * gross, Vector2(11, 8) * gross, narbe, 1.3)
+			for k in range(3):
+				var p := (Vector2(5, 3) + Vector2(6, 5) * (0.2 + k * 0.3)) * gross
+				draw_line(p + Vector2(-1.3, 1.3), p + Vector2(1.3, -1.3), narbe, 0.9)
 		"Brandläufer":
 			# Flickering flames on the back.
 			for i in range(3):
@@ -212,6 +235,65 @@ func _zeichne_laeufer() -> void:
 				draw_colored_polygon(PackedVector2Array([
 					Vector2(x - 4.0, 6.0), Vector2(x, 6.0 + 13.0 * flacker), Vector2(x + 4.0, 6.0)
 				]), Color(1.0, 0.45 + 0.3 * flacker, 0.1, 0.85))
+
+
+# --- Swimmer (map 4) -------------------------------------------------------------
+
+func _zeichne_schwimmer() -> void:
+	if not schwimmt:
+		_zeichne_laeufer()
+		if ebene == "oben":
+			# Seaweed over the shoulders and water dripping off the back.
+			var tang := Color(0.16, 0.36, 0.20, 0.9)
+			for seite in [-1.0, 1.0]:
+				var linie := PackedVector2Array()
+				for k in range(5):
+					var y := -4.0 + k * 3.0
+					linie.append(Vector2(seite * (6.0 + k * 1.2) + sin(k * 1.7 + seite) * 1.5, y))
+				draw_polyline(linie, tang, 1.6)
+			for k in range(3):
+				var t := fmod(_zeit * 1.4 + k * 0.33 + _phase, 1.0)
+				draw_circle(Vector2(-6.0 + k * 6.0, 7.0 + t * 9.0), 1.3 * (1.0 - t * 0.5), Color(0.70, 0.88, 1.0, 0.8 * (1.0 - t)))
+		return
+	var welle := sin(_zeit * 4.0 + _phase)
+	if ebene == "unten":
+		# Ripples spreading from the swimmer and a V-shaped wake behind it.
+		for k in range(2):
+			var t := fmod(_zeit * 0.8 + k * 0.5 + _phase, 1.0)
+			var ring := PackedVector2Array()
+			for i in range(17):
+				var w := TAU * float(i) / 16.0
+				ring.append(Vector2(cos(w) * (14.0 + t * 16.0), sin(w) * (11.0 + t * 12.0)))
+			draw_polyline(ring, Color(0.85, 0.95, 1.0, 0.45 * (1.0 - t)), 1.4)
+		var schaum := Color(0.90, 0.97, 1.0, 0.5)
+		draw_line(Vector2(-5, 8), Vector2(-14, 26), schaum, 1.6)
+		draw_line(Vector2(5, 8), Vector2(14, 26), schaum, 1.6)
+		# Breaststroke: arms sweep from the front out to the sides.
+		var haut := grundfarbe.darkened(0.22)
+		for seite in [-1.0, 1.0]:
+			var schulter := Vector2(seite * 9.0, -2.0)
+			var hand := schulter + Vector2(seite * (4.0 + 7.0 * (welle * 0.5 + 0.5)), -11.0 + 6.0 * (welle * 0.5 + 0.5))
+			draw_line(schulter, hand, haut, 4.0)
+			draw_circle(hand, 2.6, haut.darkened(0.1))
+		return
+	# Water over the shoulders, only the head above it.
+	var wasser := PackedVector2Array()
+	for i in range(20):
+		var w := TAU * float(i) / 20.0
+		wasser.append(Vector2(cos(w) * 15.0, 3.5 + sin(w) * 8.5))
+	draw_colored_polygon(wasser, Color(0.27, 0.50, 0.63, 0.62))
+	draw_arc(Vector2(0, -3.5), 8.0, PI * 1.05, PI * 1.95, 10, Color(0.9, 0.97, 1.0, 0.6), 1.4)
+	var auge := Color(0.75, 1.0, 0.85)
+	draw_circle(Vector2(-2.6, -9.5), 1.4, auge)
+	draw_circle(Vector2(2.6, -9.5), 1.4, auge)
+
+
+func _ellipse_gedreht(mitte: Vector2, radien: Vector2, winkel: float, farbe: Color) -> void:
+	var punkte := PackedVector2Array()
+	for i in range(14):
+		var w := TAU * float(i) / 14.0
+		punkte.append(mitte + Vector2(cos(w) * radien.x, sin(w) * radien.y).rotated(winkel))
+	draw_colored_polygon(punkte, farbe)
 
 
 ## Shadow with a fixed offset on the ground (light from the top left), whatever the heading.

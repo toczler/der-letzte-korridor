@@ -132,6 +132,17 @@ const ZOMBIE_TYPEN := {
 		"farbe": Color(0.45, 0.36, 0.58, 1.0),
 		"kernfarbe": Color(0.92, 0.88, 0.99, 1.0)
 	},
+	# 2026-12-09: map 4 only. Rises from the sea next to the road, swims to it and walks on from there.
+	"Schwimmer": {
+		"name": "Schwimmer",
+		"leben_faktor": 0.95,
+		"tempo_faktor": 1.05,
+		"groesse": 0.98,
+		"belohnung": 7,
+		"farbe": Color(0.34, 0.60, 0.60, 1.0),
+		"kernfarbe": Color(0.82, 0.95, 0.90, 1.0),
+		"schwimmer": true
+	},
 	"Drohne": {
 		"name": "Drohne",
 		"leben_faktor": 0.78,
@@ -190,8 +201,9 @@ const WELLEN_MIX := {
 		[0, [], "Drohne"]
 	],
 	"insel": [
-		[12, [["Koloss", 0.10], ["Panzer", 0.34], ["Brandlaeufer", 0.57], ["Sprinter", 0.80]], "Laeufer"],
-		[7, [["Panzer", 0.22], ["Brandlaeufer", 0.43], ["Sprinter", 0.72]], "Laeufer"],
+		[12, [["Koloss", 0.10], ["Schwimmer", 0.20], ["Panzer", 0.38], ["Brandlaeufer", 0.59], ["Sprinter", 0.80]], "Laeufer"],
+		[7, [["Schwimmer", 0.10], ["Panzer", 0.30], ["Brandlaeufer", 0.48], ["Sprinter", 0.74]], "Laeufer"],
+		[3, [["Schwimmer", 0.08], ["Brandlaeufer", 0.23], ["Sprinter", 0.50]], "Laeufer"],
 		[0, [["Brandlaeufer", 0.16], ["Sprinter", 0.46]], "Laeufer"]
 	]
 }

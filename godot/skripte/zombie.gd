@@ -12,9 +12,15 @@ var aktueller_wegpunkt: int = 0
 # Position of each route point in the original waypoints (set for smoothed ground routes).
 var wegpunkt_stufen := PackedFloat32Array()
 const EINHEIT_OPTIK := preload("res://skripte/einheit_optik.gd")
+const TOD_EFFEKT := preload("res://skripte/tod_effekt.gd")
 var _optik_unten: Node2D = null
 var _optik_oben: Node2D = null
 var _blickwinkel := 0.0
+var _blick_gesetzt := false
+# Swimmer on its way from the water to the road (first route segment).
+var _schwimmt := false
+var _land: Array = []
+var _ufer_takt := 0.0
 var _treffer_abklingzeit: float = 0.0
 var _stillstand_zeit: float = 0.0
 var _letzte_position: Vector2 = Vector2.ZERO
@@ -116,7 +122,9 @@ func _physics_process(delta: float) -> void:
 	if _debug_markierung_aktiv:
 		_debug_markierung_aktualisieren(ziel_punkt)
 	var richtung := global_position.direction_to(ziel_punkt)
-	velocity = richtung * geschwindigkeit * _verlangsamung_faktor
+	if _schwimmt:
+		_ufer_pruefen(delta)
+	velocity = richtung * geschwindigkeit * _verlangsamung_faktor * (0.75 if _schwimmt else 1.0)
 	move_and_slide()
 	_optik_drehen(delta)
 	var bewegung: float = global_position.distance_to(_letzte_position)
@@ -132,6 +140,10 @@ func _physics_process(delta: float) -> void:
 		_stillstand_zeit = 0.0
 	if global_position.distance_to(ziel_punkt) < _ankunfts_radius:
 		aktueller_wegpunkt += 1
+		# Point 0 is the start in the water itself, point 1 the spot on the road.
+		if _schwimmt and aktueller_wegpunkt >= 2:
+			_schwimmt = false
+			_schwimmen_anzeigen()
 		if aktueller_wegpunkt >= wegpunkte.size():
 			if _ist_beseitigt:
 				return
@@ -166,8 +178,47 @@ func nimm_schaden(menge: float) -> void:
 		var sekunden_bis_tod := float(Time.get_ticks_msec() - _spawn_zeit_ms) / 1000.0
 		print("LUFT_TRACE KILL ", typ_name, " sek=", snappedf(sekunden_bis_tod, 0.01), " pos=", global_position)
 	_spiele_klang(KLANG.zombie_tod(), global_position, -9.0)
+	_tod_effekt_zeigen()
 	zombie_beseitigt.emit(false, belohnung, {"typ_name": typ_name, "basis_schaden": 0, "position": global_position})
 	queue_free()
+
+
+## Splat or wreck where the enemy died, below the living enemies (see tod_effekt.gd).
+## Swimmer: the first route segment is water; slower there, shown half under water.
+func starte_schwimmstrecke(land: Array) -> void:
+	_schwimmt = true
+	_land = land
+	_schwimmen_anzeigen()
+
+
+## Climbs out when it reaches an island (checked ten times a second).
+func _ufer_pruefen(delta: float) -> void:
+	_ufer_takt -= delta
+	if _ufer_takt > 0.0:
+		return
+	_ufer_takt = 0.1
+	for umriss: PackedVector2Array in _land:
+		if Geometry2D.is_point_in_polygon(global_position, umriss):
+			_schwimmt = false
+			_schwimmen_anzeigen()
+			return
+
+
+func _schwimmen_anzeigen() -> void:
+	for teil in [_optik_unten, _optik_oben]:
+		if teil != null:
+			teil.setze_schwimmen(_schwimmt)
+
+
+func _tod_effekt_zeigen() -> void:
+	var ebene := get_parent()
+	if ebene == null or not TOD_EFFEKT.erlaubt(get_tree()):
+		return
+	var effekt := TOD_EFFEKT.new()
+	effekt.richte_ein(basisfarbe, kernfarbe, _grund_skala.x, _ist_fliegend, _blickwinkel)
+	effekt.position = position
+	ebene.add_child(effekt)
+	ebene.move_child(effekt, 0)
 
 
 func verlangsame(faktor: float, dauer: float) -> void:
@@ -221,6 +272,9 @@ func _typ_darstellung_aktualisieren() -> void:
 		"Panzer":
 			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(17, 11), 20)
 			$Kern.polygon = _ellipse(Vector2(0, -11), Vector2(7, 7), 14)
+		"Schwimmer":
+			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(12.5, 8.5), 20)
+			$Kern.polygon = _ellipse(Vector2(0, -9), Vector2(6, 6.5), 14)
 		"Koloss":
 			$Koerper.polygon = _ellipse(Vector2.ZERO, Vector2(21, 13), 22)
 			$Kern.polygon = _ellipse(Vector2(0, -13), Vector2(8.5, 8.5), 16)
@@ -409,6 +463,11 @@ func _optik_drehen(delta: float) -> void:
 	if _optik_unten == null or velocity.length_squared() < 1.0:
 		return
 	var ziel := velocity.angle() + PI / 2.0
-	_blickwinkel = lerp_angle(_blickwinkel, ziel, clampf(delta * 8.0, 0.0, 1.0))
+	if not _blick_gesetzt:
+		# 2026-12-09: face the direction of travel right away; before, new enemies first turned on the spot.
+		_blick_gesetzt = true
+		_blickwinkel = ziel
+	else:
+		_blickwinkel = lerp_angle(_blickwinkel, ziel, clampf(delta * 8.0, 0.0, 1.0))
 	for teil in [$Koerper, $Kern, _optik_unten, _optik_oben]:
 		teil.rotation = _blickwinkel

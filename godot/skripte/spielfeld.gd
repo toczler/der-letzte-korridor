@@ -94,6 +94,8 @@ var _route_glatt: Array[Vector2] = []
 var _musik_in_arbeit := ""
 var _musik_aufgabe := -1
 var _route_stufen := PackedFloat32Array()
+# Island outlines (map 4) for swimmers: where they climb out of the water.
+var _schwimm_land: Array = []
 
 
 func _ready() -> void:
@@ -577,14 +579,64 @@ func _einzelnen_wellen_zombie_spawnen() -> float:
 	else:
 		zombie.global_position = spawn_punkt.global_position
 		route = _wegpunkte_als_array()
+	var stufen := _route_stufen
+	var schwimmt := false
+	if bool(zombie_typ.get("schwimmer", false)) and not _wellen_spawn_luftabwehr:
+		var einstieg := _schwimm_einstieg(route)
+		if not einstieg.is_empty():
+			var index: int = einstieg["index"]
+			zombie.global_position = einstieg["start"]
+			route = route.slice(index)
+			route.insert(0, einstieg["start"])
+			stufen = _route_stufen.slice(index)
+			stufen.insert(0, _route_stufen[index] - 0.5)
+			schwimmt = true
+			_schwimm_land = einstieg["land"]
 	zombie.richte_ein(route, zombie_geschwindigkeit, float(_wellen_spawn_plan["leben"]) * float(zombie_typ["leben_faktor"]), zombie_typ)
-	if not _wellen_spawn_luftabwehr and route.size() == _route_stufen.size():
-		zombie.wegpunkt_stufen = _route_stufen
+	if schwimmt:
+		zombie.starte_schwimmstrecke(_schwimm_land)
+	if not _wellen_spawn_luftabwehr and route.size() == stufen.size():
+		zombie.wegpunkt_stufen = stufen
 	zombie.zombie_beseitigt.connect(_bei_zombie_beseitigt)
 	zombie_ebene.add_child(zombie)
 	_wellen_spawn_index += 1
 	_wellen_spawn_ausstehend -= 1
 	return zombie_geschwindigkeit
+
+
+## Swimmers (map 4) start in open water beside the first half of the road and swim to it.
+## Returns {index, start} or {} if no water spot was found (then they walk like everyone else).
+func _schwimm_einstieg(route: Array[Vector2]) -> Dictionary:
+	if route.size() < 8:
+		return {}
+	var land: Array = []
+	var details := get_node_or_null("Umweltdetails")
+	if details != null:
+		for teil in details.get_children():
+			if teil is Polygon2D:
+				land.append((teil as Polygon2D).global_transform * (teil as Polygon2D).polygon)
+	var boden: ColorRect = $Hintergrund
+	var feld := Rect2(boden.position, boden.size).grow(-40.0)
+	for versuch in range(30):
+		var index := randi_range(int(route.size() * 0.12), int(route.size() * 0.55))
+		var richtung: Vector2 = route[mini(index + 1, route.size() - 1)] - route[maxi(index - 1, 0)]
+		var seite := 1.0 if randf() < 0.5 else -1.0
+		var start: Vector2 = route[index] + richtung.normalized().orthogonal() * seite * randf_range(110.0, 160.0)
+		if not feld.has_point(start):
+			continue
+		# Start and the first stretch must be water; from the shore they walk (see zombie.gd).
+		var nass := true
+		for k in range(3):
+			var probe := start.lerp(route[index], float(k) / 6.0)
+			for umriss: PackedVector2Array in land:
+				if Geometry2D.is_point_in_polygon(probe, umriss):
+					nass = false
+					break
+			if not nass:
+				break
+		if nass:
+			return {"index": index, "start": start, "land": land}
+	return {}
 
 
 func _wellen_spawn_naechstes_intervall_setzen(letzte_geschwindigkeit: float) -> void:

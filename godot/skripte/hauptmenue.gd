@@ -51,10 +51,11 @@ const LEVELS := [
 		"beschreibung": "Inselverteidigung mit Küstenstraße zum Bunker, Küstennebel und seltenen Versorgungsdrops.",
 		"szene": "res://szenen/spielfeld_level4.tscn",
 		"tuerme": ["MG-Nest", "Scharfschütze", "Granatwerfer", "Flammenwerfer"],
-		"gegner": "Läufer, Sprinter, Brandläufer, Panzer, ab Welle 12 Kolosse",
+		"gegner": "Läufer, Sprinter, Brandläufer, Panzer, ab Welle 3 Schwimmer, ab Welle 12 Kolosse",
 		"tipps": [
 			"Küstennebel: alle Türme haben 14 % weniger Reichweite.",
 			"Die Wellen sind größer als anderswo. Früh in Flächenschaden investieren.",
+			"Schwimmer steigen neben der Straße aus dem Meer: nicht nur den Anfang der Straße besetzen.",
 			"Treibgut-Drops bringen Vorräte, also einsammeln."
 		]
 	}
