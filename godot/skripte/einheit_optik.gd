@@ -15,6 +15,8 @@ var fliegend := false
 
 var _zeit := 0.0
 var _bis_neu := 0.0
+# Heading the layer was last drawn with (flyers' shadow layer, see _process).
+var _gezeichnet_bei := 0.0
 var _phase := 0.0
 
 
@@ -33,7 +35,11 @@ func richte_ein(neue_ebene: String, neuer_typ: String, farbe: Color, ist_fliegen
 func _ist_animiert() -> bool:
 	if ebene == "unten":
 		return true
-	return fliegend or typ in ["Drohne", "Stördrohne", "Bomberdrohne", "Brandläufer"]
+	return _ist_flieger() or typ == "Brandläufer"
+
+
+func _ist_flieger() -> bool:
+	return fliegend or typ in ["Drohne", "Stördrohne", "Bomberdrohne"]
 
 
 func _ready() -> void:
@@ -43,6 +49,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_zeit += delta
+	if ebene == "unten" and _ist_flieger():
+		# Shadow, arms and rotor rings of flyers do not animate; they only follow the heading.
+		if absf(angle_difference(rotation, _gezeichnet_bei)) > 0.03:
+			queue_redraw()
+		return
 	_bis_neu -= delta
 	if _bis_neu <= 0.0:
 		_bis_neu = ANIMATIONS_TAKT
@@ -50,6 +61,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	_gezeichnet_bei = rotation
 	match typ:
 		"Drohne", "Stördrohne":
 			_zeichne_quadrokopter()

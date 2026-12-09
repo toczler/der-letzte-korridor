@@ -28,6 +28,7 @@ var lauf_farbe := Color(0.09, 0.09, 0.09)
 
 var _zeit := 0.0
 var _bis_neu := 0.0
+var _lichter := -1
 var _phase := 0.0
 
 
@@ -64,6 +65,16 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_zeit += delta
+	if ebene == "sockel":
+		# Drone pad: redraw only when one of the four lights switches.
+		var lichter := 0
+		for i in range(4):
+			if _licht_an(i):
+				lichter |= 1 << i
+		if lichter != _lichter:
+			_lichter = lichter
+			queue_redraw()
+		return
 	_bis_neu -= delta
 	if _bis_neu <= 0.0:
 		_bis_neu = ANIMATIONS_TAKT
@@ -139,8 +150,12 @@ func _zeichne_landeplatz() -> void:
 	draw_arc(Vector2.ZERO, 17.0, 0.0, TAU, 40, Color(0.98, 0.84, 0.32, 0.85), 1.6, true)
 	for i in range(4):
 		var punkt := Vector2.RIGHT.rotated(PI / 4.0 + i * PI / 2.0) * 21.5
-		var an := fmod(_zeit * 1.2 + i * 0.25, 1.0) < 0.5
+		var an := _licht_an(i)
 		draw_circle(punkt, 1.8, Color(0.4, 1.0, 0.55) if an else Color(0.2, 0.4, 0.25))
+
+
+func _licht_an(i: int) -> bool:
+	return fmod(_zeit * 1.2 + i * 0.25, 1.0) < 0.5
 
 
 # --- Weapons --------------------------------------------------------------------

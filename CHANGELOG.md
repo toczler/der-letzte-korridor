@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.5 – 2026-12-09
+
+- Much smoother during waves on laptop hardware (Intel UHD 620, 1920×1080, all build spots used, wave 20):
+  from about 24 FPS with stutters of up to 160 ms to 47–55 FPS with VSync, worst frames around 60–85 ms.
+- Fixed: every tower redrew its whole look every frame, even when nothing on it moved.
+- Animations (enemies, tower radars and rotors, bunker flag) are redrawn 30 times a second instead of every
+  frame; parts that never move (eyes, armour, sandbags, the bunker itself) are drawn once.
+- Fixed stutters the first time a sound was needed (first explosion, a newly built tower type): all effect
+  sounds are now built in the background when a map loads.
+
 ## 0.3.4 – 2026-12-09
 
 - Fixed: a light vertical seam across the meadow on map 1. The ground shader's random hash used sin(), which
